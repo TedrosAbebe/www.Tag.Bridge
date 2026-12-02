@@ -643,7 +643,6 @@
                     <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ሁለቱም ሙሉ PDF መፅሀፎች" data-en="Both complete PDF books">ሁለቱም ሙሉ PDF መፅሀፎች</span></div>
                     <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ነፃ VIP Academy Password ⭐" data-en="Free VIP Academy Password ⭐">ነፃ VIP Academy Password ⭐</span></div>
                     <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ቀጥታ Telegram ድጋፍ" data-en="Direct Telegram Support">ቀጥታ Telegram ድጋፍ</span></div>
-                    <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="250 ETB ቁጠባ!" data-en="Save 250 ETB!">250 ETB ቁጠባ!</span></div>
                 </div>
                 <div class="bk-premium-footer" style="border:none;padding-top:0;">
                     <div class="bk-premium-price">
@@ -1459,6 +1458,9 @@ OneSignalDeferred.push(async function(OneSignal){
     window.tbCloseLogin = function() {
         document.getElementById('tbLoginOverlay').style.display = 'none';
         document.getElementById('tbLoginModal').style.display = 'none';
+        // Scroll back to welcome section
+        var welcomeEl = document.getElementById('welcome');
+        if (welcomeEl) welcomeEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     window.tbToggleEye = function() {

@@ -5051,6 +5051,8 @@ img, iframe, canvas, video, table { max-width: 100% !important; }
 
     /* Footer */
     .footer-top { grid-template-columns: 1fr !important; gap: 20px !important; }
+    .footer-links { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px 16px !important; }
+    .footer-links h4 { grid-column: 1 / -1; }
 
     /* Minimize button */
     #chartFsCloseBtn { top: 10px !important; right: 10px !important; }
