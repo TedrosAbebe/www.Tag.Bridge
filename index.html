@@ -55,16 +55,18 @@
   var ua  = navigator.userAgent || '';
   var url = window.location.href;
 
-  // TikTok Lite identifies as musical_ly (no "TikTok" keyword, no "•••" button)
-  var isTikTokLite = /musical_ly/i.test(ua) && !/TikTok|BytedanceWebview/i.test(ua);
-  // TikTok normal has "TikTok" or "BytedanceWebview" AND has the ••• button
-  var isTikTokNorm = /TikTok|BytedanceWebview/i.test(ua);
+  // TikTok Lite: has BytedanceWebview + ultralite in AppName
+  var isTikTokLite = /BytedanceWebview/i.test(ua) && /ultralite/i.test(ua);
+  // TikTok Lite old version: musical_ly only (no BytedanceWebview)
+  var isTikTokLiteOld = /musical_ly/i.test(ua) && !/TikTok|BytedanceWebview/i.test(ua);
+  // TikTok normal: has TikTok keyword, no ultralite
+  var isTikTokNorm = (/TikTok|BytedanceWebview/i.test(ua)) && !isTikTokLite;
   // Instagram / Facebook
   var isOtherInApp = /Instagram|FBAN|FBAV/i.test(ua);
 
-  if (isTikTokLite || isTikTokNorm || isOtherInApp) {
+  if (isTikTokLite || isTikTokLiteOld || isTikTokNorm || isOtherInApp) {
     document.getElementById('browserBanner').style.display = 'block';
-    if (isTikTokLite) {
+    if (isTikTokLite || isTikTokLiteOld) {
       document.getElementById('bannerMsgLite').style.display = 'block';
       var btn = document.getElementById('openInBrowserBtn');
       // Android Chrome intent
