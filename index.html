@@ -43,36 +43,36 @@
 
 <!-- TIKTOK / IN-APP BROWSER BANNER -->
 <div id="browserBanner" style="display:none;background:#ff6600;color:white;padding:12px 16px;font-size:.82rem;font-weight:700;position:fixed;top:0;left:0;right:0;z-index:9999;line-height:1.6;text-align:center;">
-  <div id="bannerMsgNormal" style="display:none;">☝️ ለማዘዝ፦ ከላይ <strong>••• → Open in browser</strong> ይጫኑ</div>
+  <div id="bannerMsgNormal" style="display:none;">☝️ ከላይ <strong>••• → Open in browser</strong> ይጫኑ</div>
   <div id="bannerMsgLite" style="display:none;">
-    ⚠️ TikTok Lite browser ሙሉ ተግባር አይሰጥም።
-    <a id="openInBrowserBtn" href="#" style="display:inline-block;margin:6px auto 2px;background:white;color:#ff6600;font-weight:900;padding:8px 20px;border-radius:50px;text-decoration:none;font-size:.85rem;">🌐 Chrome/Browser ውስጥ ክፈት</a>
+    ⚠️ ሙሉ ተግባር ለመጠቀም ወደ browser ይሂዱ።<br>
+    <a id="openInBrowserBtn" href="#" style="display:inline-block;margin:8px auto 2px;background:white;color:#ff6600;font-weight:900;padding:9px 24px;border-radius:50px;text-decoration:none;font-size:.88rem;">🌐 Browser ውስጥ ክፈት</a>
   </div>
   <button onclick="document.getElementById('browserBanner').style.display='none'" style="position:absolute;top:8px;right:12px;background:none;border:none;color:white;font-size:1.2rem;cursor:pointer;">✕</button>
 </div>
 <script>
 (function(){
-  var ua = navigator.userAgent || '';
+  var ua  = navigator.userAgent || '';
   var url = window.location.href;
-  // TikTok Lite detection: trill = old TikTok Lite package name
-  var isTikTokLite = /trill|TFLite|lite/i.test(ua) && /TikTok|BytedanceWebview|musical_ly/i.test(ua);
-  var isTikTok    = /TikTok|BytedanceWebview|musical_ly/i.test(ua);
-  var isInApp     = /Instagram|FBAN|FBAV/i.test(ua);
 
-  if (isTikTok || isInApp) {
+  // TikTok Lite identifies as musical_ly (no "TikTok" keyword, no "•••" button)
+  var isTikTokLite = /musical_ly/i.test(ua) && !/TikTok|BytedanceWebview/i.test(ua);
+  // TikTok normal has "TikTok" or "BytedanceWebview" AND has the ••• button
+  var isTikTokNorm = /TikTok|BytedanceWebview/i.test(ua);
+  // Instagram / Facebook
+  var isOtherInApp = /Instagram|FBAN|FBAV/i.test(ua);
+
+  if (isTikTokLite || isTikTokNorm || isOtherInApp) {
     document.getElementById('browserBanner').style.display = 'block';
     if (isTikTokLite) {
-      // Show open-in-browser button with intent link for Android
       document.getElementById('bannerMsgLite').style.display = 'block';
       var btn = document.getElementById('openInBrowserBtn');
-      // Android intent link — forces Chrome
+      // Android Chrome intent
       var intentUrl = 'intent://' + url.replace(/https?:\/\//,'') + '#Intent;scheme=https;package=com.android.chrome;end';
-      btn.href = intentUrl;
       btn.onclick = function(e) {
         e.preventDefault();
-        // Try intent first, fallback to window.open
         window.location.href = intentUrl;
-        setTimeout(function(){ window.open(url, '_blank'); }, 800);
+        setTimeout(function(){ window.open(url, '_blank'); }, 1000);
       };
     } else {
       document.getElementById('bannerMsgNormal').style.display = 'block';
