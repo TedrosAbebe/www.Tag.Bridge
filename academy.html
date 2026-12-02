@@ -119,8 +119,8 @@ html,body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
 .btn-support:hover{border-color:var(--primary);color:var(--primary);}
 
 /* ── Shared buttons ── */
-.ac-btn{width:100%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;padding:14px;border-radius:var(--radius);font-weight:800;font-size:1rem;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 20px rgba(99,102,241,0.4);position:relative;z-index:1;}
-.ac-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 28px rgba(99,102,241,0.5);}
+.ac-btn{width:100%;background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;border:none;padding:14px;border-radius:var(--radius);font-weight:800;font-size:1rem;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 20px rgba(99,102,241,0.4);position:static !important;bottom:auto !important;left:auto !important;right:auto !important;transform:none;margin-top:8px;}
+.ac-btn:hover:not(:disabled){box-shadow:0 8px 28px rgba(99,102,241,0.5);}
 .ac-btn:disabled{opacity:.6;cursor:not-allowed;}
 .btn-back{background:none;border:none;color:var(--text3);cursor:pointer;font-size:.82rem;display:flex;align-items:center;gap:5px;padding:0;margin-bottom:16px;}
 .btn-back:hover{color:var(--text2);}

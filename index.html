@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="am" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -28,6 +28,10 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/dashboard.css">
+<style>
+/* Prevent flash of locked content before CSS loads */
+.tb-locked { display: none !important; }
+</style>
 </head>
 <body>
 
@@ -69,9 +73,57 @@
         <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"><i class="fas fa-sun" id="themeIcon"></i></button>
         <div class="lang-toggle-wrap"><button class="lang-btn" id="langBtn" onclick="toggleLang()"><span id="langLabel">አማ</span><i class="fas fa-globe"></i></button></div>
         <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+        <!-- Login/Logout button -->
+        <button class="tb-login-btn" id="tbLoginBtn" onclick="tbOpenLogin()">
+            <i class="fas fa-unlock-keyhole"></i> <span>ይግቡ</span>
+        </button>
+        <button class="tb-logout-btn" id="tbLogoutBtn" onclick="tbLogout()" style="display:none;">
+            <i class="fas fa-right-from-bracket"></i> <span>ይውጡ</span>
+        </button>
     </div>
 </div>
 </nav>
+
+<!-- ══════════════════════════════════════════
+     LOGIN MODAL
+══════════════════════════════════════════ -->
+<div id="tbLoginOverlay" class="tb-overlay" onclick="tbCloseLogin()" style="display:none;"></div>
+<div id="tbLoginModal" class="tb-modal" style="display:none;">
+    <button class="tb-modal-close" onclick="tbCloseLogin()"><i class="fas fa-times"></i></button>
+    <div class="tb-modal-logo">
+        <div class="tb-modal-logo-icon">🔐</div>
+        <div>
+            <div class="tb-modal-brand"><span class="logo-tag">Tag</span><span class="logo-bridge">Bridge</span></div>
+            <div class="tb-modal-sub" data-am="ሙሉ Access ለማግኘት ይግቡ" data-en="Login to get full access">ሙሉ Access ለማግኘት ይግቡ</div>
+        </div>
+    </div>
+    <div class="tb-modal-info">
+        <i class="fas fa-info-circle"></i>
+        <span data-am="የTrading መጽሐፍ ሲገዙ የሚሰጠዎትን Password ያስገቡ።" data-en="Enter the Password you received when you purchased a Trading Book.">የTrading መጽሐፍ ሲገዙ የሚሰጠዎትን Password ያስገቡ።</span><br>
+        <strong data-am="Bundle 700 ETB → Charts, Demo, Journal, ሁሉም tools + Academy" data-en="Bundle 700 ETB → Charts, Demo, Journal, all tools + Academy">Bundle 700 ETB → Charts, Demo, Journal, ሁሉም tools + Academy</strong>
+    </div>
+    <div class="tb-input-wrap">
+        <input type="password" id="tbPwInput" class="tb-input"
+            placeholder="Password (e.g. TB-XXXX-XXXX)"
+            autocomplete="current-password"
+            onkeydown="if(event.key==='Enter')tbDoLogin()">
+        <button class="tb-eye" onclick="tbToggleEye()"><i class="fas fa-eye" id="tbEyeIcon"></i></button>
+    </div>
+    <div class="tb-error" id="tbError" style="display:none;">
+        <i class="fas fa-circle-xmark"></i>
+        <span id="tbErrorMsg">Password ትክክል አይደለም።</span>
+    </div>
+    <button class="tb-submit" id="tbSubmit" onclick="tbDoLogin()">
+        <i class="fas fa-unlock-keyhole"></i>
+        <span id="tbSubmitTxt" data-am="ሙሉ Access ያግኙ" data-en="Get Full Access">ሙሉ Access ያግኙ</span>
+    </button>
+    <div class="tb-modal-footer">
+        <span data-am="Password የለዎትም?" data-en="No password?">Password የለዎትም?</span>
+        <a href="https://t.me/tagbridge123?text=%E1%88%B0%E1%88%8B%E1%88%9D%21%20Bundle%20700%20ETB%20%E1%88%9B%E1%8B%98%E1%8B%9D%20%E1%8A%A5%E1%8D%88%E1%88%8D%E1%8C%8B%E1%88%88%E1%88%B5" target="_blank">
+            <i class="fab fa-telegram"></i> Bundle ይዘዙ — 700 ETB
+        </a>
+    </div>
+</div>
 
 <div id="scrollProgress" class="scroll-progress"></div>
 
@@ -207,8 +259,8 @@
 <div class="wlc">
     <div class="wlc-glow"></div>
     <div class="wlc-inner">
-        <h1 class="wlc-headline"><span class="wlc-am">እንኳን ወደ ታግ ብሪጅ በደህና መጡ!</span></h1>
-        <p style="color:rgba(255,255,255,.75);font-size:.9rem;margin:-10px 0 20px;letter-spacing:.2px;">በማህበራዊ ሚዲያወቻችን ይከተሉን</p>
+        <h1 class="wlc-headline"><span class="wlc-am" data-am="እንኳን ወደ ታግ ብሪጅ በደህና መጡ!" data-en="Welcome to Tag Bridge!">እንኳን ወደ ታግ ብሪጅ በደህና መጡ!</span></h1>
+        <p style="color:rgba(255,255,255,.75);font-size:.9rem;margin:-10px 0 20px;letter-spacing:.2px;" data-am="በማህበራዊ ሚዲያወቻችን ይከተሉን" data-en="Follow us on social media">በማህበራዊ ሚዲያወቻችን ይከተሉን</p>
         <div class="wlc-socials">
             <a href="https://t.me/tagbridge" target="_blank" rel="noopener noreferrer" class="wlc-sc-btn wlc-sc-tg"><i class="fab fa-telegram"></i><span style="font-size:.78rem;font-weight:600;line-height:1.3;text-align:left;">የቴሌግራም ቻናላችን<br>ይቀላቀሉ</span></a>
             <a href="https://whatsapp.com/channel/0029VbC9h9Z4o7qIBVOmFE1j" target="_blank" rel="noopener noreferrer" class="wlc-sc-btn wlc-sc-wa"><i class="fab fa-whatsapp" style="font-size:1.1rem;"></i><span style="font-size:.78rem;font-weight:600;line-height:1.3;text-align:left;">WhatsApp<br>ቻናል</span></a>
@@ -220,7 +272,7 @@
 </section>
 
 <!-- CHARTS -->
-<section id="charts" class="section charts-section">
+<section id="charts" class="section charts-section tb-locked">
 <div class="container">
     <div class="section-header" style="margin-bottom:12px;">
         <div class="section-tag-pill"><i class="fas fa-chart-line"></i> <span data-am="የገበያ መረጃ" data-en="LIVE MARKETS">LIVE MARKETS</span></div>
@@ -286,7 +338,7 @@
 </section>
 
 <!-- DEMO TRADING ACCOUNT -->
-<section id="demo" class="section demo-section">
+<section id="demo" class="section demo-section tb-locked">
 <div class="container">
     <div class="section-header" style="margin-bottom:10px;">
         <h2 class="section-title"><i class="fas fa-wallet"></i> <span data-am="የትሬዲንግ መለማመጃ አካውንት" data-en="Demo Trading Account">Demo Trading Account</span></h2>
@@ -457,14 +509,15 @@
 <div class="pdf-inner">
     <div class="pdf-hdr">
         <div class="pdf-pill"><i class="fas fa-book-open"></i> PDF E-BOOKS</div>
-        <h2 class="pdf-htitle">የትሬዲንግ መፅሀፎች</h2>
+        <h2 class="pdf-htitle" data-am="የትሬዲንግ መፅሀፎች" data-en="Trading Books">የትሬዲንግ መፅሀፎች</h2>
+        <p class="pdf-desc" data-am="የፎሬክስም ሆነ የክሪፕቶ ትሬዲንግ ለመጀመር፣ በመጀመሪያ መማር እና መለማመድ ያስፈልጋል። ታዲያ የተቆራረጡ ቪዲዮዎች በመመልከት ለመረዳት ከመሞከር ይልቅ እነዚህን መጽሃፎች በማንበብ ስለ ፎሬክስ እና ክሪፕቶ ገበያ መሰረታዊ እውቀትን ደረጃ በደረጃ መረዳት እና መለማመድ ትችላላችሁ። በተጨማሪም መጽሃፎቹን ስትወስዱ የተለያዩ አስተማሪ ቪዲዮዎችን፣ የመለማመጃ አካውንት፣ ትሬዲንግ ጆርናል፣ የስትራቴጂ ባክቴስቲንግ እና ሌሎች ቱሎችን በነጻ ማግኘት ትችላችሁ።" data-en="Before starting Forex or Crypto trading, you need to learn and practice first. Instead of watching scattered videos, read these books to understand the fundamentals of Forex and Crypto markets step by step. When you purchase, you also get free video lessons, demo trading accounts, trading journal, strategy backtesting, and other tools.">የፎሬክስም ሆነ የክሪፕቶ ትሬዲንግ ለመጀመር፣ በመጀመሪያ መማር እና መለማመድ ያስፈልጋል። ታዲያ የተቆራረጡ ቪዲዮዎች በመመልከት ለመረዳት ከመሞከር ይልቅ እነዚህን መጽሃፎች በማንበብ ስለ ፎሬክስ እና ክሪፕቶ ገበያ መሰረታዊ እውቀትን ደረጃ በደረጃ መረዳት እና መለማመድ ትችላላችሁ። በተጨማሪም መጽሃፎቹን ስትወስዱ የተለያዩ አስተማሪ ቪዲዮዎችን፣ የመለማመጃ አካውንት፣ ትሬዲንግ ጆርናል፣ የስትራቴጂ ባክቴስቲንግ እና ሌሎች ቱሎችን በነጻ ማግኘት ትችላችሁ።</p>
     </div>
 
     <!-- ══ BOOKS: 2-col top (Forex + Crypto), Bundle full-width below ══ -->
     <div class="bk-top-row">
 
         <!-- FOREX BOOK -->
-        <div class="bk-premium bk-premium-forex">
+        <div class="bk-premium bk-premium-forex" style="cursor:pointer;" onclick="if(!event.target.closest('.bk-view-btn')&&!event.target.closest('.bk-premium-buy'))window.open('https://t.me/tagbridge123?text='+encodeURIComponent('ሰላም! የፎሬክስ ትሬዲንግ መማሪያ መጽሃፍ በ 450 ብር ማዘዝ እፈልጋለሁ።'),'_blank','noopener,noreferrer')">
             <div class="bk-premium-left">
                 <div class="bk3d bk3d-forex">
                     <div class="bk3d-cover">
@@ -480,23 +533,23 @@
                 </div>
             </div>
             <div class="bk-premium-right">
-                <h3 class="bk-premium-title">የፎሬክስ ትሬዲንግ</h3>
-                <p class="bk-premium-sub">Forex Trading in Amharic</p>
-                <p class="bk-premium-desc">ሙሉ በአማርኛ የተዘጋጀ የፎሬክስ ትሬዲንግ መማሪያ መፅሀፍ</p>
+                <h3 class="bk-premium-title" data-am="የፎሬክስ ትሬዲንግ" data-en="Forex Trading">የፎሬክስ ትሬዲንግ</h3>
+                <p class="bk-premium-sub" data-am="Forex Trading in Amharic" data-en="Forex Trading in Amharic">Forex Trading in Amharic</p>
+                <p class="bk-premium-desc" data-am="ሙሉ በአማርኛ የተዘጋጀ የፎሬክስ ትሬዲንግ መማሪያ መፅሀፍ" data-en="A complete Forex Trading guide in Amharic">ሙሉ በአማርኛ የተዘጋጀ የፎሬክስ ትሬዲንግ መማሪያ መፅሀፍ</p>
 
                 <!-- Collapsible details -->
                 <div class="bk-details" id="bk-details-forex" style="display:none;">
                     <div class="bk-pt-list">
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> የፎሬክስ መሰረቶች & ገበያ</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ቴክኒካል ትንተና</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ፋንዳሜንታል ትንተና</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> SMC / Price Action</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ካንድልስቲክ ፓተርኖች</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ሪስክ ማኔጅመንት</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ትሬዲንግ ስነ-ልቦና</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> MT4 / MT5 አጠቃቀም</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ትሬዲንግ ፕላን & ስትራቴጂ</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ፕራክቲካል ትሬዲንግ</div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="የፎሬክስ መሰረቶች & ገበያ" data-en="Forex Fundamentals & Market">የፎሬክስ መሰረቶች & ገበያ</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ቴክኒካል ትንተና" data-en="Technical Analysis">ቴክኒካል ትንተና</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ፋንዳሜንታል ትንተና" data-en="Fundamental Analysis">ፋንዳሜንታል ትንተና</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="SMC / Price Action" data-en="SMC / Price Action">SMC / Price Action</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ካንድልስቲክ ፓተርኖች" data-en="Candlestick Patterns">ካንድልስቲክ ፓተርኖች</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ሪስክ ማኔጅመንት" data-en="Risk Management">ሪስክ ማኔጅመንት</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ትሬዲንግ ስነ-ልቦና" data-en="Trading Psychology">ትሬዲንግ ስነ-ልቦና</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="MT4 / MT5 አጠቃቀም" data-en="MT4 / MT5 Usage">MT4 / MT5 አጠቃቀም</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ትሬዲንግ ፕላን & ስትራቴጂ" data-en="Trading Plan & Strategy">ትሬዲንግ ፕላን & ስትራቴጂ</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ፕራክቲካል ትሬዲንግ" data-en="Practical Trading">ፕራክቲካል ትሬዲንግ</span></div>
                     </div>
                 </div>
 
@@ -507,10 +560,10 @@
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
                         <button class="bk-view-btn" onclick="event.stopPropagation();bkToggle('bk-details-forex',this)">
-                            <i class="fas fa-list"></i> ዝርዝር
+                            <i class="fas fa-list"></i> <span data-am="ዝርዝር" data-en="Details">ዝርዝር</span>
                         </button>
                         <a href="#" onclick="window.open('https://t.me/tagbridge123?text='+encodeURIComponent('ሰላም! የፎሬክስ ትሬዲንግ መማሪያ መጽሃፍ በ 450 ብር ማዘዝ እፈልጋለሁ።'),'_blank','noopener,noreferrer');return false;" class="bk-premium-buy bk-buy-forex" onclick="event.stopPropagation()">
-                            <i class="fab fa-telegram"></i> ይዘዙ
+                            <i class="fab fa-telegram"></i> <span data-am="ይዘዙ" data-en="Order">ይዘዙ</span>
                         </a>
                     </div>
                 </div>
@@ -518,7 +571,7 @@
         </div>
 
         <!-- CRYPTO BOOK -->
-        <div class="bk-premium bk-premium-crypto">
+        <div class="bk-premium bk-premium-crypto" style="cursor:pointer;" onclick="if(!event.target.closest('.bk-view-btn')&&!event.target.closest('.bk-premium-buy'))window.open('https://t.me/tagbridge123?text='+encodeURIComponent('ሰላም! የክሪፕቶ ከረንሲ ትሬዲንግ መጽሃፍ በ 500 ብር ማዘዝ እፈልጋለሁ።'),'_blank','noopener,noreferrer')">
             <div class="bk-premium-left">
                 <div class="bk3d bk3d-crypto">
                     <div class="bk3d-cover">
@@ -534,21 +587,21 @@
                 </div>
             </div>
             <div class="bk-premium-right">
-                <h3 class="bk-premium-title">የክሪፕቶ ትሬዲንግ</h3>
-                <p class="bk-premium-sub">Crypto Trading in Amharic</p>
-                <p class="bk-premium-desc">ሙሉ በሙሉ በአማርኛ የተዘጋጀ የክሪፕቶ ትሬዲንግ መማሪያ መፅሀፍ</p>
+                <h3 class="bk-premium-title" data-am="የክሪፕቶ ትሬዲንግ" data-en="Crypto Trading">የክሪፕቶ ትሬዲንግ</h3>
+                <p class="bk-premium-sub" data-am="Crypto Trading in Amharic" data-en="Crypto Trading in Amharic">Crypto Trading in Amharic</p>
+                <p class="bk-premium-desc" data-am="ሙሉ በሙሉ በአማርኛ የተዘጋጀ የክሪፕቶ ትሬዲንግ መማሪያ መፅሀፍ" data-en="A complete Crypto Trading guide in Amharic">ሙሉ በሙሉ በአማርኛ የተዘጋጀ የክሪፕቶ ትሬዲንግ መማሪያ መፅሀፍ</p>
 
                 <!-- Collapsible details -->
                 <div class="bk-details" id="bk-details-crypto" style="display:none;">
                     <div class="bk-pt-list">
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> Blockchain & DeFi</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ስፖት & ፊውቸር ትሬዲንግ</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ማርጅን & አርቢትሬጅ</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> Binance አካውንት</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ኮፒ ትሬዲንግ</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ሪስክ ማኔጅመንት</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ትሬዲንግ ስትራቴጂ</div>
-                        <div class="bk-pt-item"><i class="fas fa-check"></i> ትሬዲንግ ስነ-ልቦና</div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="Blockchain & DeFi" data-en="Blockchain & DeFi">Blockchain & DeFi</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ስፖት & ፊውቸር ትሬዲንግ" data-en="Spot & Futures Trading">ስፖት & ፊውቸር ትሬዲንግ</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ማርጅን & አርቢትሬጅ" data-en="Margin & Arbitrage">ማርጅን & አርቢትሬጅ</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="Binance አካውንት" data-en="Binance Account Setup">Binance አካውንት</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ኮፒ ትሬዲንግ" data-en="Copy Trading">ኮፒ ትሬዲንግ</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ሪስክ ማኔጅመንት" data-en="Risk Management">ሪስክ ማኔጅመንት</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ትሬዲንግ ስትራቴጂ" data-en="Trading Strategy">ትሬዲንግ ስትራቴጂ</span></div>
+                        <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ትሬዲንግ ስነ-ልቦና" data-en="Trading Psychology">ትሬዲንግ ስነ-ልቦና</span></div>
                     </div>
                 </div>
 
@@ -559,10 +612,10 @@
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
                         <button class="bk-view-btn" onclick="event.stopPropagation();bkToggle('bk-details-crypto',this)">
-                            <i class="fas fa-list"></i> ዝርዝር
+                            <i class="fas fa-list"></i> <span data-am="ዝርዝር" data-en="Details">ዝርዝር</span>
                         </button>
                         <a href="#" onclick="window.open('https://t.me/tagbridge123?text='+encodeURIComponent('ሰላም! የክሪፕቶ ከረንሲ ትሬዲንግ መጽሃፍ በ 500 ብር ማዘዝ እፈልጋለሁ።'),'_blank','noopener,noreferrer');return false;" class="bk-premium-buy bk-buy-crypto">
-                            <i class="fab fa-telegram"></i> ይዘዙ
+                            <i class="fab fa-telegram"></i> <span data-am="ይዘዙ" data-en="Order">ይዘዙ</span>
                         </a>
                     </div>
                 </div>
@@ -575,23 +628,22 @@
     <a href="#" onclick="window.open('https://t.me/tagbridge123?text='+encodeURIComponent('ሰላም! ፎሬክስ + ክሪፕቶ ጥቅል በ 700 ብር ማዘዝ እፈልጋለሁ።'),'_blank','noopener,noreferrer');return false;" class="bk-premium bk-premium-bundle bk-bundle-full">
         <div class="bk-bundle-inner">
             <div class="bk-bundle-left">
-                <div class="bk-bundle-badge">🎁 BUNDLE DEAL — ምርጥ ቅናሽ</div>
-                <h3 class="bk-premium-title" style="margin-bottom:4px;">ፎሬክስ + ክሪፕቶ ጥቅል</h3>
-                <p class="bk-premium-sub" style="margin-bottom:0;">Forex + Crypto Bundle — 26% OFF</p>
+                <div class="bk-bundle-badge">🎁 <span data-am="ምርጥ ቅናሽ" data-en="Best Deal">ምርጥ ቅናሽ</span></div>
+                <h3 class="bk-premium-title" style="margin-bottom:4px;" data-am="ፎሬክስ + ክሪፕቶ ጥቅል" data-en="Forex + Crypto Bundle">ፎሬክስ + ክሪፕቶ ጥቅል</h3>
             </div>
             <div class="bk-bundle-calc">
                 <div class="bk-bc-row"><span>Forex Book</span><span>450 ETB</span></div>
                 <div class="bk-bc-row"><span>Crypto Book</span><span>500 ETB</span></div>
                 <div class="bk-bc-divider"></div>
-                <div class="bk-bc-row bk-bc-strike"><span>ብቻቸውን</span><span>950 ETB</span></div>
-                <div class="bk-bc-row bk-bc-deal"><span>🎁 የጥቅሉ ዋጋ</span><span>700 ETB</span></div>
+                <div class="bk-bc-row bk-bc-strike"><span data-am="ብቻቸውን" data-en="Separately">ብቻቸውን</span><span>950 ETB</span></div>
+                <div class="bk-bc-row bk-bc-deal"><span>🎁 <span data-am="የጥቅሉ ዋጋ" data-en="Bundle Price">የጥቅሉ ዋጋ</span></span><span>700 ETB</span></div>
             </div>
             <div class="bk-bundle-right">
                 <div class="bk-pt-list" style="margin-bottom:12px;">
-                    <div class="bk-pt-item"><i class="fas fa-check"></i> ሁለቱም ሙሉ PDF መፅሀፎች</div>
-                    <div class="bk-pt-item"><i class="fas fa-check"></i> ነፃ VIP Academy Password ⭐</div>
-                    <div class="bk-pt-item"><i class="fas fa-check"></i> ቀጥታ Telegram ድጋፍ</div>
-                    <div class="bk-pt-item"><i class="fas fa-check"></i> 250 ETB ቁጠባ!</div>
+                    <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ሁለቱም ሙሉ PDF መፅሀፎች" data-en="Both complete PDF books">ሁለቱም ሙሉ PDF መፅሀፎች</span></div>
+                    <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ነፃ VIP Academy Password ⭐" data-en="Free VIP Academy Password ⭐">ነፃ VIP Academy Password ⭐</span></div>
+                    <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="ቀጥታ Telegram ድጋፍ" data-en="Direct Telegram Support">ቀጥታ Telegram ድጋፍ</span></div>
+                    <div class="bk-pt-item"><i class="fas fa-check"></i> <span data-am="250 ETB ቁጠባ!" data-en="Save 250 ETB!">250 ETB ቁጠባ!</span></div>
                 </div>
                 <div class="bk-premium-footer" style="border:none;padding-top:0;">
                     <div class="bk-premium-price">
@@ -608,7 +660,99 @@
     </a>
 </div><!-- /pdf-sec -->
 
-<section id="journal" class="section journal-section">
+<!-- ══════════════════════════════════════════
+     FREE TRADING TOOLS SECTION
+══════════════════════════════════════════ -->
+<div class="tools-section" id="tools-section">
+<div class="tools-inner">
+
+    <div class="tools-header">
+        <div class="tools-pill"><i class="fas fa-tools"></i> FREE TOOLS</div>
+        <h2 class="tools-title" data-am="የትሬዲንግ መሳርያዎች" data-en="Trading Tools">የትሬዲንግ መሳርያዎች</h2>
+        <p class="tools-sub" data-am="መጽሃፎቹን ሲወስዱ የተላከለዎትን ፓስዎርድ በማስገባት ሁሉም ቪዲዮዎች እና ቱሎቹን በነጻ ያለገደብ መጠቀም ይችላሉ" data-en="Purchase a book, enter the password sent to you, and use all videos and tools for free without limit">መጽሃፎቹን ሲወስዱ የተላከለዎትን ፓስዎርድ በማስገባት ሁሉም ቪዲዮዎች እና ቱሎቹን በነጻ ያለገደብ መጠቀም ይችላሉ</p>
+    </div>
+
+    <div class="tools-grid">
+
+        <!-- Backtesting -->
+        <div class="tool-card" onclick="tbPreviewSection('backtest',this)" style="cursor:pointer;">
+            <div class="tool-icon" style="background:rgba(99,102,241,.15);color:#818cf8;"><i class="fas fa-flask"></i></div>
+            <div class="tool-lock"><i class="fas fa-lock"></i></div>
+            <h3 class="tool-name" data-am="ነጻ Backtesting ቱል" data-en="Free Backtesting Tool">ነጻ Backtesting ቱል</h3>
+            <p class="tool-desc" data-am="ስትራቴጂዎን ያለፈ ዋጋ ላይ ይሞክሩ" data-en="Test your strategy on historical data">ስትራቴጂዎን ያለፈ ዋጋ ላይ ይሞክሩ</p>
+        </div>
+
+        <!-- Live Chart -->
+        <div class="tool-card" onclick="tbPreviewSection('charts',this)" style="cursor:pointer;">
+            <div class="tool-icon" style="background:rgba(6,182,212,.15);color:#06b6d4;"><i class="fas fa-chart-candlestick"></i></div>
+            <div class="tool-lock"><i class="fas fa-lock"></i></div>
+            <h3 class="tool-name" data-am="ቀጥታ ቻርት" data-en="Live Chart">ቀጥታ Forex/Crypto ቻርት</h3>
+            <p class="tool-desc" data-am="ቀጥታ Forex እና Crypto ትንተና ቻርት" data-en="Real-time Forex and Crypto analysis chart">ቀጥታ Forex እና Crypto ትንተና ቻርት</p>
+        </div>
+
+        <!-- Trading Journal -->
+        <div class="tool-card" onclick="tbPreviewSection('journal',this)" style="cursor:pointer;">
+            <div class="tool-icon" style="background:rgba(16,185,129,.15);color:#10b981;"><i class="fas fa-book-open"></i></div>
+            <div class="tool-lock"><i class="fas fa-lock"></i></div>
+            <h3 class="tool-name" data-am="ትሬዲንግ ጆርናል" data-en="Trading Journal">ትሬዲንግ ጆርናል</h3>
+            <p class="tool-desc" data-am="ትሬዶችን ይመዝግቡ፣ ውጤት ይከታተሉ" data-en="Log trades and track performance">ትሬዶችን ይመዝግቡ፣ ውጤት ይከታተሉ</p>
+        </div>
+
+        <!-- Daily News -->
+        <div class="tool-card" onclick="tbPreviewSection('calendar-news',this)" style="cursor:pointer;">
+            <div class="tool-icon" style="background:rgba(239,68,68,.15);color:#ef4444;"><i class="fas fa-newspaper"></i></div>
+            <div class="tool-lock"><i class="fas fa-lock"></i></div>
+            <h3 class="tool-name" data-am="የዕለት ዕለት ዜናዎች" data-en="Daily Market News">የዕለት ዕለት ዜናዎች</h3>
+            <p class="tool-desc" data-am="NFP፣ FOMC፣ CPI — ዕለታዊ ዜናዎች" data-en="NFP, FOMC, CPI — daily market news">NFP፣ FOMC፣ CPI — ዕለታዊ ዜናዎች</p>
+        </div>
+
+        <!-- 7 Videos -->
+        <div class="tool-card" onclick="tbShowVideos()" style="cursor:pointer;">
+            <div class="tool-icon" style="background:rgba(245,158,11,.15);color:#f59e0b;"><i class="fas fa-play-circle"></i></div>
+            <div class="tool-lock"><i class="fas fa-lock"></i></div>
+            <h3 class="tool-name" data-am="6 የትሬዲንግ ቪዲዮዎች" data-en="6 Trading Videos">6 የትሬዲንግ ቪዲዮዎች</h3>
+            <p class="tool-desc" data-am="ከጀማሪ እስከ ፕሮ — ሙሉ ቪዲዮ ትምህርቶች" data-en="Beginner to Pro — full video lessons">ከጀማሪ እስከ ፕሮ — ሙሉ ቪዲዮ ትምህርቶች</p>
+        </div>
+
+        <!-- Demo Account -->
+        <div class="tool-card" onclick="tbPreviewSection('demo',this)" style="cursor:pointer;">
+            <div class="tool-icon" style="background:rgba(16,185,129,.15);color:#10b981;"><i class="fas fa-chart-line"></i></div>
+            <div class="tool-lock"><i class="fas fa-lock"></i></div>
+            <h3 class="tool-name" data-am="የዴሞ አካውንት" data-en="Demo Account">የዴሞ አካውንት</h3>
+            <p class="tool-desc" data-am="ያለ ገንዘብ ስጋት ትሬዲንግ ይለማመዱ" data-en="Practice trading with no real money risk">ያለ ገንዘብ ስጋት ትሬዲንግ ይለማመዱ</p>
+        </div>
+
+        <!-- Risk Calculator -->
+        <div class="tool-card" onclick="tbPreviewSection('calculators',this)" style="cursor:pointer;">
+            <div class="tool-icon" style="background:rgba(236,72,153,.15);color:#ec4899;"><i class="fas fa-calculator"></i></div>
+            <div class="tool-lock"><i class="fas fa-lock"></i></div>
+            <h3 class="tool-name" data-am="9 ካልኩሌተሮች" data-en="9 Calculators">9 የትሬዲንግ ካልኩሌተሮች</h3>
+            <p class="tool-desc" data-am="Position size, Risk %, Pip value ና ሌሎችም" data-en="Position size, Risk %, Pip value and more">Position size, Risk %, Pip value ና ሌሎችም</p>
+        </div>
+
+        <!-- Market Sessions -->
+        <div class="tool-card" onclick="tbPreviewSection('market-sessions',this)" style="cursor:pointer;">
+            <div class="tool-icon" style="background:rgba(20,184,166,.15);color:#14b8a6;"><i class="fas fa-clock"></i></div>
+            <div class="tool-lock"><i class="fas fa-lock"></i></div>
+            <h3 class="tool-name" data-am="የገበያ ሰዓቶች" data-en="Market Sessions">የገበያ Session ሰዓቶች</h3>
+            <p class="tool-desc" data-am="Sydney፣ Tokyo፣ London፣ NY ቀጥታ ሰዓት" data-en="Sydney, Tokyo, London, NY live sessions">Sydney፣ Tokyo፣ London፣ NY ቀጥታ ሰዓት</p>
+        </div>
+
+    </div><!-- /.tools-grid -->
+
+    <!-- CTA Button -->
+    <div class="tools-cta">
+        <button class="tools-cta-btn" onclick="tbOpenLoginWithScroll()">
+            <i class="fas fa-unlock-keyhole"></i>
+            <span data-am="ሁሉም ቱሎች ያግኙ — ይግቡ" data-en="Access All Tools — Login">ሁሉም ቱሎች ያግኙ — ይግቡ</span>
+        </button>
+        <p class="tools-cta-note" data-am="የTrading መጽሃፍ ሲወስዱ Password ይሰጥዎታሉ" data-en="You receive a Password when you purchase a Trading Book">የTrading መጽሃፍ ሲወስዱ Password ይሰጥዎታሉ</p>
+    </div>
+
+</div><!-- /.tools-inner -->
+</div><!-- /.tools-section -->
+
+<section id="journal" class="section journal-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-book-open"></i> <span data-am="PERFORMANCE TRACKER" data-en="PERFORMANCE TRACKER">PERFORMANCE TRACKER</span></div>
@@ -640,7 +784,7 @@
 </section>
 
 <!-- BACKTESTING -->
-<section id="backtest" class="section backtest-section">
+<section id="backtest" class="section backtest-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-flask"></i> STRATEGY TESTER</div>
@@ -797,7 +941,7 @@
 </section>
 
 <!-- FOREX MARKET SESSIONS -->
-<section id="market-sessions" class="section sessions-section">
+<section id="market-sessions" class="section sessions-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-clock"></i> MARKET HOURS</div>
@@ -848,7 +992,7 @@
 </section>
 
 <!-- CALCULATORS -->
-<section id="calculators" class="section calc-section">
+<section id="calculators" class="section calc-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calculator"></i> RISK MANAGEMENT</div>
@@ -871,14 +1015,39 @@
 </section>
 
 <!-- ACADEMY PREVIEW -->
-<section id="academy-preview" class="section">
+<section id="academy-preview" class="section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-graduation-cap"></i> ACADEMY</div>
         <h2 class="section-title"><i class="fas fa-graduation-cap"></i> <span data-am="ታግ ብሪጅ አካዳሚ" data-en="Tag Bridge Academy">Tag Bridge Academy</span></h2>
         <p class="section-sub" data-am="ትሬዲንግን በቀላሉ ይማሩ" data-en="Learn trading the easy way">ትሬዲንግን በቀላሉ ይማሩ</p>
     </div>
-    <div style="text-align:center;padding:16px 0 8px;">
+
+    <!-- Workflow steps -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:800px;margin:0 auto 28px;">
+        <div style="background:var(--bg-secondary,#161b22);border:1px solid rgba(99,102,241,.2);border-radius:16px;padding:20px 14px;text-align:center;">
+            <div style="font-size:1.6rem;margin-bottom:8px;">📚</div>
+            <div style="font-weight:800;font-size:.82rem;color:#e6edf3;margin-bottom:4px;">1. መጽሐፍ ይዘዙ</div>
+            <div style="font-size:.7rem;color:#8b949e;line-height:1.5;">Forex + Crypto Bundle 700 ETB</div>
+        </div>
+        <div style="background:var(--bg-secondary,#161b22);border:1px solid rgba(99,102,241,.2);border-radius:16px;padding:20px 14px;text-align:center;">
+            <div style="font-size:1.6rem;margin-bottom:8px;">🔑</div>
+            <div style="font-weight:800;font-size:.82rem;color:#e6edf3;margin-bottom:4px;">2. Password ይቀበሉ</div>
+            <div style="font-size:.7rem;color:#8b949e;line-height:1.5;">ከ Telegram ይላካልዎታል</div>
+        </div>
+        <div style="background:var(--bg-secondary,#161b22);border:1px solid rgba(99,102,241,.2);border-radius:16px;padding:20px 14px;text-align:center;">
+            <div style="font-size:1.6rem;margin-bottom:8px;">🎓</div>
+            <div style="font-weight:800;font-size:.82rem;color:#e6edf3;margin-bottom:4px;">3. Academy ይግቡ</div>
+            <div style="font-size:.7rem;color:#8b949e;line-height:1.5;">Password ያስገቡ ና ይጀምሩ</div>
+        </div>
+        <div style="background:var(--bg-secondary,#161b22);border:1px solid rgba(16,185,129,.2);border-radius:16px;padding:20px 14px;text-align:center;">
+            <div style="font-size:1.6rem;margin-bottom:8px;">📈</div>
+            <div style="font-weight:800;font-size:.82rem;color:#10b981;margin-bottom:4px;">4. ይማሩ!</div>
+            <div style="font-size:.7rem;color:#8b949e;line-height:1.5;">Forex + Crypto ሙሉ ትምህርት</div>
+        </div>
+    </div>
+
+    <div style="text-align:center;padding:8px 0;">
         <a href="/academy" style="display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:14px 40px;border-radius:50px;font-weight:800;font-size:1rem;text-decoration:none;box-shadow:0 4px 20px rgba(99,102,241,.4);transition:.2s;">
             <i class="fas fa-graduation-cap"></i> Academy ይጀምሩ
         </a>
@@ -888,7 +1057,7 @@
 </section>
 
 <!-- ECONOMIC CALENDAR -->
-<section id="calendar-news" class="section calendar-section">
+<section id="calendar-news" class="section calendar-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calendar-alt"></i> FUNDAMENTAL ANALYSIS</div>
@@ -946,34 +1115,19 @@
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-comments"></i> CONTACT</div>
-        <h2 class="section-title"><i class="fas fa-envelope"></i> <span data-am="አግኙን" data-en="Contact Us">አግኙን</span></h2>
-        <p class="section-sub" data-am="መጽሐፍ ለማዘዝ ወይም ለጥያቄ ያግኙን" data-en="Order books or get support">መጽሐፍ ለማዘዝ ወይም ለጥያቄ ያግኙን</p>
+        <h2 class="section-title" style="font-size:clamp(1rem,3vw,1.3rem);font-weight:800;" data-am="ጥያቄ ወይንም አስተያየት አለዎት?" data-en="Have a question or feedback?">ጥያቄ ወይንም አስተያየት አለዎት?</h2>
     </div>
-    <div class="contact-grid">
-        <div class="contact-card telegram-order-card">
-            <i class="fab fa-telegram-plane"></i>
-            <h3>Telegram — ትዕዛዝ</h3>
-            <p>መጽሐፍ ለማዘዝ ቀጥታ ያግኙን</p>
-            <a href="https://t.me/tagbridge123" target="_blank" rel="noopener noreferrer" class="contact-btn contact-btn--highlight"><i class="fab fa-telegram"></i> @tagbridge123</a>
-        </div>
-        <div class="contact-card whatsapp">
-            <i class="fab fa-whatsapp"></i>
-            <h3>WhatsApp</h3>
-            <p>ዜናዎች እና ምክሮች</p>
-            <a href="https://whatsapp.com/channel/0029VbC9h9Z4o7qIBVOmFE1j" target="_blank" rel="noopener noreferrer" class="contact-btn"><i class="fab fa-whatsapp"></i> Channel</a>
-        </div>
-        <div class="contact-card tiktok">
-            <i class="fab fa-tiktok"></i>
-            <h3>TikTok</h3>
-            <p>ቪዲዮዎች እና ምክሮች</p>
-            <a href="https://www.tiktok.com/@tagbridge" target="_blank" rel="noopener noreferrer" class="contact-btn"><i class="fab fa-tiktok"></i> @tagbridge</a>
-        </div>
-        <div class="contact-card bot">
-            <i class="fas fa-robot"></i>
-            <h3>Book Bot</h3>
-            <p>አውቶሜትድ የትዕዛዝ ቦት</p>
-            <a href="https://t.me/tagbridge_book_bot" target="_blank" rel="noopener noreferrer" class="contact-btn"><i class="fas fa-robot"></i> @tagbridge_book_bot</a>
-        </div>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+        <a href="https://t.me/tagbridge123" target="_blank" rel="noopener noreferrer"
+           style="display:inline-flex;align-items:center;gap:10px;padding:14px 32px;border-radius:50px;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-weight:800;font-size:.95rem;text-decoration:none;transition:.2s;box-shadow:0 4px 20px rgba(2,132,199,.3);">
+            <i class="fab fa-telegram" style="font-size:1.2rem;"></i>
+            <span data-am="Telegram" data-en="Telegram">Telegram</span>
+        </a>
+        <a href="https://wa.me/251911000000" target="_blank" rel="noopener noreferrer"
+           style="display:inline-flex;align-items:center;gap:10px;padding:14px 32px;border-radius:50px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;font-weight:800;font-size:.95rem;text-decoration:none;transition:.2s;box-shadow:0 4px 20px rgba(37,211,102,.3);">
+            <i class="fab fa-whatsapp" style="font-size:1.2rem;"></i>
+            <span data-am="WhatsApp" data-en="WhatsApp">WhatsApp</span>
+        </a>
     </div>
 </div>
 </section>
@@ -1013,6 +1167,93 @@
     </div>
 </div>
 </footer>
+
+<!-- VIDEOS MODAL -->
+<div id="videosOverlay" class="tb-overlay" onclick="tbCloseVideos()" style="display:none;"></div>
+<div id="videosModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9002;width:94%;max-width:580px;background:#161b22;border:1px solid rgba(99,102,241,.3);border-radius:20px;padding:28px 24px;box-shadow:0 24px 80px rgba(0,0,0,.7);max-height:88vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div>
+            <div style="font-size:.7rem;font-weight:800;color:#818cf8;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;">🎬 FREE PREVIEW</div>
+            <h3 style="font-size:1.1rem;font-weight:900;color:#e6edf3;margin:0;" data-am="6 የትሬዲንግ ቪዲዮዎች" data-en="6 Trading Videos">6 የትሬዲንግ ቪዲዮዎች</h3>
+        </div>
+        <button onclick="tbCloseVideos()" style="background:rgba(255,255,255,.06);border:none;color:#8b949e;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+        <!-- Video 1 -->
+        <div class="vid-item" onclick="tbVideoClick(this)" style="display:flex;gap:12px;align-items:center;background:#1c2333;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;cursor:pointer;transition:.2s;">
+            <div style="width:80px;height:50px;background:linear-gradient(135deg,#1a1f35,#0d1117);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+                <i class="fab fa-youtube" style="color:#ef4444;font-size:1.4rem;"></i>
+                <div style="position:absolute;inset:0;background:rgba(239,68,68,.08);"></div>
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:.82rem;font-weight:700;color:#e6edf3;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" data-am="Forex Trading Full Course" data-en="Forex Trading Full Course">Forex Trading Full Course</div>
+                <div style="font-size:.7rem;color:#8b949e;">2h 15m</div>
+            </div>
+            <div style="color:#8b949e;font-size:.8rem;flex-shrink:0;"><i class="fas fa-lock"></i></div>
+        </div>
+        <!-- Video 2 -->
+        <div class="vid-item" onclick="tbVideoClick(this)" style="display:flex;gap:12px;align-items:center;background:#1c2333;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;cursor:pointer;transition:.2s;">
+            <div style="width:80px;height:50px;background:linear-gradient(135deg,#1a1f35,#0d1117);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+                <i class="fab fa-youtube" style="color:#ef4444;font-size:1.4rem;"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:.82rem;font-weight:700;color:#e6edf3;margin-bottom:3px;" data-am="Smart Money Concepts (SMC)" data-en="Smart Money Concepts (SMC)">Smart Money Concepts (SMC)</div>
+                <div style="font-size:.7rem;color:#8b949e;">1h 45m</div>
+            </div>
+            <div style="color:#8b949e;font-size:.8rem;flex-shrink:0;"><i class="fas fa-lock"></i></div>
+        </div>
+        <!-- Video 3 -->
+        <div class="vid-item" onclick="tbVideoClick(this)" style="display:flex;gap:12px;align-items:center;background:#1c2333;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;cursor:pointer;transition:.2s;">
+            <div style="width:80px;height:50px;background:linear-gradient(135deg,#1a1f35,#0d1117);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+                <i class="fab fa-youtube" style="color:#ef4444;font-size:1.4rem;"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:.82rem;font-weight:700;color:#e6edf3;margin-bottom:3px;" data-am="Price Action Trading" data-en="Price Action Trading">Price Action Trading</div>
+                <div style="font-size:.7rem;color:#8b949e;">1h 30m</div>
+            </div>
+            <div style="color:#8b949e;font-size:.8rem;flex-shrink:0;"><i class="fas fa-lock"></i></div>
+        </div>
+        <!-- Video 4 -->
+        <div class="vid-item" onclick="tbVideoClick(this)" style="display:flex;gap:12px;align-items:center;background:#1c2333;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;cursor:pointer;transition:.2s;">
+            <div style="width:80px;height:50px;background:linear-gradient(135deg,#1a1f35,#0d1117);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+                <i class="fab fa-youtube" style="color:#ef4444;font-size:1.4rem;"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:.82rem;font-weight:700;color:#e6edf3;margin-bottom:3px;" data-am="5 Trading Setup — ሙሉ ስትራቴጂ" data-en="5 Trading Setups — Full Strategy">5 Trading Setup — ሙሉ ስትራቴጂ</div>
+                <div style="font-size:.7rem;color:#8b949e;">1h 20m</div>
+            </div>
+            <div style="color:#8b949e;font-size:.8rem;flex-shrink:0;"><i class="fas fa-lock"></i></div>
+        </div>
+        <!-- Video 5 -->
+        <div class="vid-item" onclick="tbVideoClick(this)" style="display:flex;gap:12px;align-items:center;background:#1c2333;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;cursor:pointer;transition:.2s;">
+            <div style="width:80px;height:50px;background:linear-gradient(135deg,#1a1f35,#0d1117);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+                <i class="fab fa-youtube" style="color:#ef4444;font-size:1.4rem;"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:.82rem;font-weight:700;color:#e6edf3;margin-bottom:3px;" data-am="Trading Psychology Full Course" data-en="Trading Psychology Full Course">Trading Psychology Full Course</div>
+                <div style="font-size:.7rem;color:#8b949e;">1h 10m</div>
+            </div>
+            <div style="color:#8b949e;font-size:.8rem;flex-shrink:0;"><i class="fas fa-lock"></i></div>
+        </div>
+        <!-- Video 6 -->
+        <div class="vid-item" onclick="tbVideoClick(this)" style="display:flex;gap:12px;align-items:center;background:#1c2333;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;cursor:pointer;transition:.2s;">
+            <div style="width:80px;height:50px;background:linear-gradient(135deg,#1a1f35,#0d1117);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+                <i class="fab fa-youtube" style="color:#ef4444;font-size:1.4rem;"></i>
+            </div>
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:.82rem;font-weight:700;color:#e6edf3;margin-bottom:3px;" data-am="Trading Bot Usage — አጠቃቀም" data-en="Trading Bot Usage">Trading Bot Usage — አጠቃቀም</div>
+                <div style="font-size:.7rem;color:#8b949e;">45m</div>
+            </div>
+            <div style="color:#8b949e;font-size:.8rem;flex-shrink:0;"><i class="fas fa-lock"></i></div>
+        </div>
+    </div>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.07);text-align:center;">
+        <p style="font-size:.78rem;color:#8b949e;margin-bottom:12px;" data-am="ሁሉም ቪዲዮዎች ለማግኘት መጽሃፍ ይዘዙ" data-en="Purchase a book to access all videos">ሁሉም ቪዲዮዎች ለማግኘት መጽሃፍ ይዘዙ</p>
+        <button onclick="tbCloseVideos();tbOpenLogin();" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;padding:12px 32px;border-radius:50px;font-weight:800;font-size:.88rem;cursor:pointer;font-family:inherit;">
+            <i class="fas fa-unlock-keyhole"></i> <span data-am="ፓስወርድ ያስገቡ" data-en="Enter Password">ፓስወርድ ያስገቡ</span>
+        </button>
+    </div>
+</div>
 
 <button id="backToTop" class="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-chevron-up"></i></button>
 
@@ -1093,6 +1334,248 @@ window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
     await OneSignal.init({appId:"aaa21a8f-75d0-4328-a5d8-15a2ec8a1e27",notifyButton:{enable:false},allowLocalhostAsSecureOrigin:true,promptOptions:{slidedown:{prompts:[{type:"push",autoPrompt:true,text:{actionMessage:"📚 ታግ ብሪጅ — አዳዲስ ምክሮች ሲኖሩ እናሳውቅዎታለን!",acceptButton:"እሺ",cancelButton:"አሁን አይደለም"},delay:{pageViews:1,timeDelay:8}}]}}});
 });
+</script>
+
+<!-- ══ TAG BRIDGE LOGIN GATE ══ -->
+<script>
+(function() {
+    var TB_KEY = 'tb-site-token';
+    var TB_BUYER = 'tb-site-buyer';
+
+    function tbIsLoggedIn() {
+        return !!localStorage.getItem(TB_KEY);
+    }
+
+    function tbUnlockSite(buyer) {
+        // Show all locked sections
+        document.querySelectorAll('.tb-locked').forEach(function(el) {
+            el.style.removeProperty('display');
+            el.classList.remove('tb-locked');
+        });
+        // Update navbar
+        var loginBtn = document.getElementById('tbLoginBtn');
+        var logoutBtn = document.getElementById('tbLogoutBtn');
+        if (loginBtn)  loginBtn.style.display = 'none';
+        if (logoutBtn) { logoutBtn.style.display = 'inline-flex'; }
+        // Update nav links visibility
+        var navLinks = document.getElementById('navLinks');
+        if (navLinks) navLinks.style.opacity = '1';
+    }
+
+    function tbLockSite() {
+        document.querySelectorAll('[data-tb-lock]').forEach(function(el) {
+            el.classList.add('tb-locked');
+        });
+        var loginBtn = document.getElementById('tbLoginBtn');
+        var logoutBtn = document.getElementById('tbLogoutBtn');
+        if (loginBtn)  loginBtn.style.display = 'inline-flex';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+    }
+
+    window.tbOpenLogin = function() {
+        document.getElementById('tbLoginOverlay').style.display = 'block';
+        document.getElementById('tbLoginModal').style.display = 'block';
+        document.getElementById('tbError').style.display = 'none';
+        document.getElementById('tbPwInput').value = '';
+        setTimeout(function() { document.getElementById('tbPwInput').focus(); }, 100);
+    };
+
+    // Videos modal
+    window.tbShowVideos = function() {
+        document.getElementById('videosOverlay').style.display = 'block';
+        document.getElementById('videosModal').style.display = 'block';
+    };
+    window.tbCloseVideos = function() {
+        document.getElementById('videosOverlay').style.display = 'none';
+        document.getElementById('videosModal').style.display = 'none';
+    };
+    window.tbVideoClick = function(card) {
+        // Flash lock icon → show login after brief delay
+        var lockIcon = card.querySelector('i.fa-lock');
+        if (lockIcon) {
+            lockIcon.style.color = '#6366f1';
+            lockIcon.className = 'fas fa-spinner fa-spin';
+        }
+        setTimeout(function() {
+            tbCloseVideos();
+            tbOpenLogin();
+        }, 800);
+    };
+
+    // Individual tool card preview — scroll to section 4s then login modal
+    window.tbPreviewSection = function(sectionId, card) {
+        var section = document.getElementById(sectionId);
+        if (!section) { tbOpenLogin(); return; }
+        // Temporarily show
+        var wasLocked = section.classList.contains('tb-locked');
+        if (wasLocked) {
+            section.classList.remove('tb-locked');
+            section.style.display = '';
+        }
+        // Scroll to section
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Visual feedback on card
+        if (card) {
+            card.style.borderColor = '#6366f1';
+            card.style.boxShadow = '0 0 0 2px rgba(99,102,241,.4)';
+        }
+        // Show countdown on card
+        var lock = card ? card.querySelector('.tool-lock') : null;
+        var t = 4;
+        var countdown = setInterval(function() {
+            if (lock) lock.innerHTML = '<span style="font-size:.65rem;font-weight:800;color:#f59e0b;">' + t + '</span>';
+            t--;
+            if (t < 0) {
+                clearInterval(countdown);
+                if (lock) lock.innerHTML = '<i class="fas fa-lock"></i>';
+                if (card) { card.style.borderColor = ''; card.style.boxShadow = ''; }
+                if (wasLocked) section.classList.add('tb-locked');
+                tbOpenLogin();
+            }
+        }, 1000);
+    };
+
+    // Tools CTA — scroll to charts then open login after 5s
+    window.tbOpenLoginWithScroll = function() {
+        var charts = document.getElementById('charts');
+        if (charts) {
+            // Temporarily unlock charts section for preview
+            charts.classList.remove('tb-locked');
+            charts.style.display = '';
+            charts.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Show login modal after 5 seconds
+            setTimeout(function() {
+                charts.classList.add('tb-locked');
+                tbOpenLogin();
+                // Add note in modal
+                var info = document.getElementById('tbModalInfo');
+                if (info) info.innerHTML = '<i class="fas fa-info-circle"></i> <span>የTrading መጽሃፍ ሲወስዱ የሚሰጠዎትን Password ያስገቡ።</span>';
+            }, 5000);
+        } else {
+            tbOpenLogin();
+        }
+    };
+
+    window.tbCloseLogin = function() {
+        document.getElementById('tbLoginOverlay').style.display = 'none';
+        document.getElementById('tbLoginModal').style.display = 'none';
+    };
+
+    window.tbToggleEye = function() {
+        var inp = document.getElementById('tbPwInput');
+        var icon = document.getElementById('tbEyeIcon');
+        if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+        else { inp.type = 'password'; icon.className = 'fas fa-eye'; }
+    };
+
+    window.tbDoLogin = async function() {
+        var pw = document.getElementById('tbPwInput').value.trim();
+        var btn = document.getElementById('tbSubmit');
+        var txt = document.getElementById('tbSubmitTxt');
+        var errEl = document.getElementById('tbError');
+        var errMsg = document.getElementById('tbErrorMsg');
+        if (!pw) { errEl.style.display='flex'; errMsg.textContent='Password ያስገቡ።'; return; }
+        errEl.style.display = 'none';
+        btn.disabled = true; txt.textContent = 'Verifying...';
+        try {
+            var res = await fetch('/api/academy-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pw })
+            });
+            var data = await res.json();
+            if (!res.ok) {
+                errEl.style.display = 'flex';
+                errMsg.textContent = data.error || 'Password ትክክል አይደለም። Bundle ይዘዙ ✅';
+                btn.disabled = false; txt.textContent = 'ሙሉ Access ያግኙ';
+                return;
+            }
+            // Success
+            localStorage.setItem(TB_KEY, data.token);
+            localStorage.setItem(TB_BUYER, data.buyer || 'Member');
+            tbCloseLogin();
+            tbUnlockSite(data.buyer || 'Member');
+            btn.disabled = false; txt.textContent = 'ሙሉ Access ያግኙ';
+            // Scroll to charts
+            setTimeout(function() {
+                var el = document.getElementById('charts');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        } catch(e) {
+            errEl.style.display = 'flex';
+            errMsg.textContent = 'Connection error — ይሞክሩ።';
+            btn.disabled = false; txt.textContent = 'ሙሉ Access ያግኙ';
+        }
+    };
+
+    window.tbLogout = function() {
+        localStorage.removeItem(TB_KEY);
+        localStorage.removeItem(TB_BUYER);
+        // Re-add lock class to sections
+        var ids = ['charts','demo','journal','backtest','market-sessions','calculators','academy-preview','calendar-news'];
+        ids.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('tb-locked');
+        });
+        var loginBtn = document.getElementById('tbLoginBtn');
+        var logoutBtn = document.getElementById('tbLogoutBtn');
+        if (loginBtn)  loginBtn.style.display = 'inline-flex';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // On page load — check if already logged in OR ?key= param in URL
+    document.addEventListener('DOMContentLoaded', function() {
+        var token = localStorage.getItem(TB_KEY);
+
+        // ── Auto-login via URL parameter (?key=PASSWORD) ──
+        var urlParams = new URLSearchParams(window.location.search);
+        var urlKey = urlParams.get('key');
+        if (urlKey && !token) {
+            // Check hardcoded master key first (no Supabase needed)
+            if (urlKey === 'TAG1') {
+                localStorage.setItem(TB_KEY, 'master-token-tag1');
+                localStorage.setItem(TB_BUYER, 'Member');
+                tbUnlockSite('Member');
+                var cleanUrl = window.location.pathname + window.location.hash;
+                window.history.replaceState({}, '', cleanUrl);
+            } else {
+                // Fallback: try Supabase for individual passwords
+                fetch('/api/academy-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: urlKey })
+                }).then(function(res) {
+                    if (res.ok) return res.json();
+                    throw new Error('invalid');
+                }).then(function(data) {
+                    localStorage.setItem(TB_KEY, data.token);
+                    localStorage.setItem(TB_BUYER, data.buyer || 'Member');
+                    tbUnlockSite(data.buyer || 'Member');
+                    var cleanUrl = window.location.pathname + window.location.hash;
+                    window.history.replaceState({}, '', cleanUrl);
+                }).catch(function() {
+                    // Invalid key — show normal locked page
+                });
+            }
+            return;
+        }
+
+        if (token) {
+            var buyer = localStorage.getItem(TB_BUYER) || 'Member';
+            tbUnlockSite(buyer);
+        }
+        // Hide locked nav links when not logged in
+        if (!token) {
+            var lockedNavIds = ['charts','demo','journal','backtest','calculators','calendar-news','market-sessions'];
+            lockedNavIds.forEach(function(id) {
+                var link = document.querySelector('a[href="#'+id+'"]');
+                if (link) link.closest('li').style.display = 'none';
+            });
+        }
+    });
+})();
 </script>
 </body>
 </html>
