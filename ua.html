@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UA Check</title>
+<style>
+body { font-family: monospace; padding: 20px; background: #111; color: #0f0; word-break: break-all; }
+h2 { color: #ff0; font-size: 1rem; }
+p { font-size: .8rem; line-height: 1.8; border: 1px solid #333; padding: 10px; border-radius: 8px; }
+button { margin-top: 16px; background: #ff6600; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; cursor: pointer; width: 100%; }
+</style>
+</head>
+<body>
+<h2>📱 User Agent:</h2>
+<p id="ua"></p>
+<h2>🔍 Keywords found:</h2>
+<p id="kw"></p>
+<button onclick="copyUA()">📋 Copy UA</button>
+<script>
+var ua = navigator.userAgent;
+document.getElementById('ua').textContent = ua;
+
+var keywords = ['TikTok','tiktok','Lite','lite','trill','Trill','BytedanceWebview','musical_ly','tt_webview','aweme'];
+var found = [];
+keywords.forEach(function(k){ if(ua.indexOf(k) !== -1) found.push('✅ ' + k); else found.push('❌ ' + k); });
+document.getElementById('kw').innerHTML = found.join('<br>');
+
+function copyUA() {
+  if(navigator.clipboard) { navigator.clipboard.writeText(ua); alert('Copied!'); }
+  else { prompt('Copy this:', ua); }
+}
+</script>
+</body>
+</html>
