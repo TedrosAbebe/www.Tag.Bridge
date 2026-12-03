@@ -1357,10 +1357,15 @@
 <script src="/dashboard.js" defer></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
-// Scroll to chart on first load
+// On load: scroll to top (welcome/books) for new visitors; logged-in users go to charts
 window.addEventListener('load', function() {
-    var el = document.getElementById('charts');
-    if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
+    var token = localStorage.getItem('tb-access-v1');
+    if (token) {
+        var el = document.getElementById('charts');
+        if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
+    } else {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+    }
 });
 </script>
 <script>
