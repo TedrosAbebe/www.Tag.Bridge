@@ -1365,13 +1365,21 @@ window.addEventListener('load', function() {
         var el = document.getElementById('charts');
         if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
     } else {
-        // New visitor: show charts for 5 seconds, then scroll to welcome/books
-        var el = document.getElementById('charts');
-        if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
-        setTimeout(function() {
-            var welcome = document.getElementById('welcome');
-            if (welcome) welcome.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 5000);
+        // New visitor: temporarily unlock charts for 5s preview, then re-lock and go to books
+        var chartsEl = document.getElementById('charts');
+        if (chartsEl) {
+            // Unlock temporarily
+            chartsEl.classList.remove('tb-locked');
+            chartsEl.style.display = '';
+            // Scroll to charts
+            setTimeout(function(){ chartsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+            // After 5s: re-lock and scroll to welcome/books
+            setTimeout(function() {
+                chartsEl.classList.add('tb-locked');
+                var welcome = document.getElementById('welcome');
+                if (welcome) welcome.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 5000);
+        }
     }
 });
 </script>
