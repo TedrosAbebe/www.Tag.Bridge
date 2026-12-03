@@ -1365,13 +1365,13 @@ window.addEventListener('load', function() {
         var el = document.getElementById('charts');
         if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
     } else {
-        // New visitor: show charts for 4 seconds, then scroll to welcome/books
+        // New visitor: show charts for 5 seconds, then scroll to welcome/books
         var el = document.getElementById('charts');
         if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
         setTimeout(function() {
             var welcome = document.getElementById('welcome');
             if (welcome) welcome.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 4500);
+        }, 5000);
     }
 });
 </script>
