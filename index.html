@@ -1365,21 +1365,27 @@ window.addEventListener('load', function() {
         var el = document.getElementById('charts');
         if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
     } else {
-        // New visitor: temporarily unlock charts for 5s preview, then re-lock and go to books
-        var chartsEl = document.getElementById('charts');
-        if (chartsEl) {
-            // Unlock temporarily
-            chartsEl.classList.remove('tb-locked');
-            chartsEl.style.display = '';
-            // Scroll to charts
-            setTimeout(function(){ chartsEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
-            // After 5s: re-lock and scroll to welcome/books
-            setTimeout(function() {
-                chartsEl.classList.add('tb-locked');
-                var welcome = document.getElementById('welcome');
-                if (welcome) welcome.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 5000);
-        }
+        // New visitor: unlock ALL sections for 10s preview, then re-lock and go to books-preview
+        var lockedIds = ['charts','demo','journal','backtest','market-sessions','calculators','academy-preview','calendar-news'];
+        // Unlock all
+        lockedIds.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) { el.classList.remove('tb-locked'); el.style.display = ''; }
+        });
+        // Scroll to charts immediately
+        setTimeout(function() {
+            var charts = document.getElementById('charts');
+            if (charts) charts.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 300);
+        // After 10s: re-lock all and scroll to books-preview
+        setTimeout(function() {
+            lockedIds.forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.classList.add('tb-locked');
+            });
+            var books = document.getElementById('books-preview');
+            if (books) books.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 10000);
     }
 });
 </script>
