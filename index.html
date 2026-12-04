@@ -1357,15 +1357,23 @@
 <script src="/dashboard.js" defer></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
-// On load: show charts briefly for all, then scroll to welcome/books after 4s
+// On load: show charts briefly for all, then scroll to welcome/books after 10s
 window.addEventListener('load', function() {
     var token = localStorage.getItem('tb-access-v1');
-    if (token) {
-        // Logged-in: go straight to charts
+    var urlParams = new URLSearchParams(window.location.search);
+    var urlKey = urlParams.get('key');
+    
+    // If URL has ?key=TAG1 → full access immediately (no timer)
+    if (urlKey === 'TAG1' && token) {
+        // TAG1 key: go straight to charts, no timer
+        var el = document.getElementById('charts');
+        if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
+    } else if (token && !urlKey) {
+        // Normal logged-in: go straight to charts
         var el = document.getElementById('charts');
         if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
     } else {
-        // New visitor: unlock ALL sections for 10s preview, then re-lock and go to books-preview
+        // New visitor (no token): unlock ALL sections for 10s preview, then re-lock and go to books-preview
         var lockedIds = ['charts','demo','journal','backtest','market-sessions','calculators','academy-preview','calendar-news'];
         // Unlock all
         lockedIds.forEach(function(id) {
