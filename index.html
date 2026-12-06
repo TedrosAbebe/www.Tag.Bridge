@@ -427,7 +427,7 @@
 </section>
 
 <!-- CHARTS -->
-<section id="charts" class="section charts-section tb-locked">
+<section id="charts" class="section charts-section">
 <div class="container">
     <div class="section-header" style="margin-bottom:12px;">
         <div class="section-tag-pill"><i class="fas fa-chart-line"></i> <span data-am="የገበያ መረጃ" data-en="LIVE MARKETS">LIVE MARKETS</span></div>
@@ -471,7 +471,7 @@
                 <span class="ctt-icon">🌙</span>
                 <span class="ctt-label" id="chartThemeLabel">Dark</span>
             </button>
-            <button class="chart-save-analysis-btn" onclick="openAnalysisModal()" title="Analysis አስቀምጥ">
+            <button class="chart-save-analysis-btn" onclick="tbRequireLogin(function(){openAnalysisModal();})" title="Analysis አስቀምጥ">
                 <i class="fas fa-camera"></i> <span data-am="Analysis አስቀምጥ" data-en="Save Analysis">Analysis አስቀምጥ</span>
             </button>
             <button class="chart-fs-btn" onclick="toggleChartFullscreen()"><i class="fas fa-expand"></i></button>
@@ -496,7 +496,7 @@
 </section>
 
 <!-- DEMO TRADING ACCOUNT -->
-<section id="demo" class="section demo-section tb-locked">
+<section id="demo" class="section demo-section">
 <div class="container">
     <div class="section-header" style="margin-bottom:10px;">
         <h2 class="section-title"><i class="fas fa-wallet"></i> <span data-am="የትሬዲንግ መለማመጃ አካውንት" data-en="Demo Trading Account">Demo Trading Account</span></h2>
@@ -983,7 +983,7 @@
 </div><!-- /.tools-inner -->
 </div><!-- /.tools-section -->
 
-<section id="journal" class="section journal-section tb-locked">
+<section id="journal" class="section journal-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-book-open"></i> <span data-am="PERFORMANCE TRACKER" data-en="PERFORMANCE TRACKER">PERFORMANCE TRACKER</span></div>
@@ -1007,10 +1007,10 @@
     <!-- Trades Tab -->
     <div id="journalTabTrades">
     <div class="journal-actions">
-        <button class="btn-primary" onclick="openTradeModal()"><i class="fas fa-plus"></i> <span data-am="አዲስ ትሬድ መዝግብ" data-en="Add Trade">አዲስ ትሬድ መዝግብ</span></button>
-        <button class="btn-outline" onclick="exportJournal()"><i class="fas fa-file-export"></i> Export CSV</button>
+        <button class="btn-primary" onclick="tbRequireLogin(function(){openTradeModal();})"><i class="fas fa-plus"></i> <span data-am="አዲስ ትሬድ መዝግብ" data-en="Add Trade">አዲስ ትሬድ መዝግብ</span></button>
+        <button class="btn-outline" onclick="tbRequireLogin(function(){exportJournal();})"><i class="fas fa-file-export"></i> Export CSV</button>
         <label class="btn-outline btn-import-label"><i class="fas fa-file-import"></i> Import CSV<input type="file" id="importCsvInput" accept=".csv" onchange="importJournal(event)" style="display:none;"></label>
-        <button class="btn-outline danger" onclick="clearJournal()"><i class="fas fa-trash"></i> <span data-am="ሁሉን አጥፋ" data-en="Clear All">ሁሉን አጥፋ</span></button>
+        <button class="btn-outline danger" onclick="tbRequireLogin(function(){clearJournal();})"><i class="fas fa-trash"></i> <span data-am="ሁሉን አጥፋ" data-en="Clear All">ሁሉን አጥፋ</span></button>
     </div>
     <div class="trade-table-wrap">
         <table class="trade-table" id="tradeTable">
@@ -1035,7 +1035,7 @@
 </section>
 
 <!-- BACKTESTING -->
-<section id="backtest" class="section backtest-section tb-locked">
+<section id="backtest" class="section backtest-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-flask"></i> STRATEGY TESTER</div>
@@ -1192,7 +1192,7 @@
 </section>
 
 <!-- FOREX MARKET SESSIONS -->
-<section id="market-sessions" class="section sessions-section tb-locked">
+<section id="market-sessions" class="section sessions-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-clock"></i> MARKET HOURS</div>
@@ -1243,7 +1243,7 @@
 </section>
 
 <!-- CALCULATORS -->
-<section id="calculators" class="section calc-section tb-locked">
+<section id="calculators" class="section calc-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calculator"></i> RISK MANAGEMENT</div>
@@ -1313,7 +1313,7 @@
 </section>
 
 <!-- ECONOMIC CALENDAR -->
-<section id="calendar-news" class="section calendar-section tb-locked">
+<section id="calendar-news" class="section calendar-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calendar-alt"></i> FUNDAMENTAL ANALYSIS</div>
@@ -2152,11 +2152,7 @@ function isPremium()   { return localStorage.getItem(TB_PREM) === '1'; }
 
 // ═══ UI: UNLOCK FREE ═══
 function unlockFree(name) {
-    FREE_IDS.forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
-    });
-    // Show videos section, hide tools cards
+    // Sections are always visible — just update UI state
     var v = document.getElementById('videosInlineSection');
     var t = document.getElementById('tools-section');
     if (v) v.style.display = '';
@@ -2172,6 +2168,16 @@ function unlockFree(name) {
     // Check premium
     if (isPremium()) unlockPremium();
 }
+
+// ═══ REQUIRE LOGIN GUARD ═══
+// Call this on any action button — if not logged in, show login modal
+window.tbRequireLogin = function(callback) {
+    if (isLoggedIn()) {
+        if (typeof callback === 'function') callback();
+    } else {
+        tbOpenLogin();
+    }
+};
 
 // ═══ UI: UNLOCK PREMIUM ═══
 function unlockPremium() {
@@ -2193,16 +2199,17 @@ function unlockPremium() {
     if (typeof showAnalysisToast === 'function') showAnalysisToast('💎 Premium Unlocked! ✅');
 }
 
-// ═══ UI: LOCK ALL ═══
+// ═══ UI: LOCK ALL (logout) ═══
 function lockAll() {
-    FREE_IDS.concat(PREMIUM_IDS).forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.add('tb-locked');
-    });
+    // Sections stay visible — just reset UI state
     var v = document.getElementById('videosInlineSection');
     var t = document.getElementById('tools-section');
     if (v) v.style.display = 'none';
     if (t) t.style.display = '';
+    // Keep academy locked
+    var ac = document.getElementById('academy-preview');
+    if (ac) ac.classList.add('tb-locked');
+    // Navbar
     var lb = document.getElementById('tbLoginBtn');
     var lo = document.getElementById('tbLogoutBtn');
     if (lb) lb.style.display = 'inline-flex';
@@ -2212,24 +2219,11 @@ function lockAll() {
 }
 
 // ═══ PAGE LOAD ═══
-// 10s preview for non-logged-in users (FREE sections only, NOT premium)
+// No preview needed — sections always visible
+// Just scroll to books on first visit
 function startPreview() {
-    FREE_IDS.forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
-    });
-    setTimeout(function() {
-        var charts = document.getElementById('charts');
-        if (charts) charts.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 300);
-    setTimeout(function() {
-        FREE_IDS.forEach(function(id) {
-            var el = document.getElementById(id);
-            if (el) el.classList.add('tb-locked');
-        });
-        var books = document.getElementById('books-preview');
-        if (books) books.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 10000);
+    var books = document.getElementById('books-preview');
+    if (books) books.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 window.addEventListener('load', function() {
