@@ -1728,11 +1728,6 @@ function showAnalysisToast(msg) {
             el.style.removeProperty('display');
             el.classList.remove('tb-locked');
         });
-        // Hide tools-section and videos-inline when logged in (charts interface)
-        var toolsSec = document.getElementById('tools-section');
-        if (toolsSec) toolsSec.style.display = 'none';
-        var videosSec = document.getElementById('videosInlineSection');
-        if (videosSec) videosSec.style.display = 'none';
         // Update navbar
         var loginBtn = document.getElementById('tbLoginBtn');
         var logoutBtn = document.getElementById('tbLogoutBtn');
