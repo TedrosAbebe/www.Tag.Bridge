@@ -129,34 +129,121 @@
         <div class="tb-modal-logo-icon">🔐</div>
         <div>
             <div class="tb-modal-brand"><span class="logo-tag">Tag</span><span class="logo-bridge">Bridge</span></div>
-            <div class="tb-modal-sub" data-am="ሙሉ Access ለማግኘት ይግቡ" data-en="Login to get full access">ሙሉ Access ለማግኘት ይግቡ</div>
+            <div class="tb-modal-sub" id="tbModalSub" data-am="ሙሉ Access ለማግኘት ይግቡ" data-en="Login to get full access">ሙሉ Access ለማግኘት ይግቡ</div>
         </div>
     </div>
-    <div class="tb-modal-info">
-        <i class="fas fa-info-circle"></i>
-        <span data-am="የTrading መጽሐፍ ሲገዙ የሚሰጠዎትን Password ያስገቡ።" data-en="Enter the Password you received when you purchased a Trading Book.">የTrading መጽሐፍ ሲገዙ የሚሰጠዎትን Password ያስገቡ።</span><br>
-        <strong data-am="Bundle 700 ETB → Charts, Demo, Journal, ሁሉም tools + Academy" data-en="Bundle 700 ETB → Charts, Demo, Journal, all tools + Academy">Bundle 700 ETB → Charts, Demo, Journal, ሁሉም tools + Academy</strong>
+
+    <!-- Tab switcher -->
+    <div class="tb-auth-tabs">
+        <button class="tb-auth-tab active" id="tabLogin" onclick="tbSwitchTab('login')">
+            <i class="fas fa-sign-in-alt"></i> ይግቡ
+        </button>
+        <button class="tb-auth-tab" id="tabSignup" onclick="tbSwitchTab('signup')">
+            <i class="fas fa-user-plus"></i> አካውንት ፍጠሩ
+        </button>
     </div>
-    <div class="tb-input-wrap">
-        <input type="password" id="tbPwInput" class="tb-input"
-            placeholder="Password (e.g. TB-XXXX-XXXX)"
-            autocomplete="current-password"
-            onkeydown="if(event.key==='Enter')tbDoLogin()">
-        <button class="tb-eye" onclick="tbToggleEye()"><i class="fas fa-eye" id="tbEyeIcon"></i></button>
+
+    <!-- LOGIN FORM -->
+    <div id="tbFormLogin">
+        <div class="tb-modal-info">
+            <i class="fas fa-info-circle"></i>
+            <span data-am="Email እና Password ያስገቡ" data-en="Enter your email and password">Email እና Password ያስገቡ</span>
+        </div>
+        <div class="tb-input-wrap" style="margin-bottom:10px;">
+            <input type="email" id="tbEmailLogin" class="tb-input"
+                placeholder="Email አድራሻ"
+                autocomplete="email"
+                onkeydown="if(event.key==='Enter')document.getElementById('tbPwLogin').focus()">
+        </div>
+        <div class="tb-input-wrap">
+            <input type="password" id="tbPwLogin" class="tb-input"
+                placeholder="Password"
+                autocomplete="current-password"
+                onkeydown="if(event.key==='Enter')tbDoLogin()">
+            <button class="tb-eye" onclick="tbToggleEye('tbPwLogin','tbEyeLogin')"><i class="fas fa-eye" id="tbEyeLogin"></i></button>
+        </div>
+        <div class="tb-forgot-wrap">
+            <button onclick="tbForgotPassword()" class="tb-forgot-btn">Password ረሱ?</button>
+        </div>
+        <div class="tb-error" id="tbError" style="display:none;">
+            <i class="fas fa-circle-xmark"></i>
+            <span id="tbErrorMsg">ስህተት ተፈጥሯል።</span>
+        </div>
+        <button class="tb-submit" id="tbSubmit" onclick="tbDoLogin()">
+            <i class="fas fa-unlock-keyhole"></i>
+            <span id="tbSubmitTxt">ይግቡ</span>
+        </button>
+        <div class="tb-modal-footer">
+            <span>አካውንት የለዎትም?</span>
+            <button onclick="tbSwitchTab('signup')" style="background:none;border:none;color:#6366f1;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem;">አካውንት ፍጠሩ →</button>
+        </div>
     </div>
-    <div class="tb-error" id="tbError" style="display:none;">
-        <i class="fas fa-circle-xmark"></i>
-        <span id="tbErrorMsg">Password ትክክል አይደለም።</span>
+
+    <!-- SIGNUP FORM -->
+    <div id="tbFormSignup" style="display:none;">
+        <div class="tb-modal-info">
+            <i class="fas fa-info-circle"></i>
+            <span>አካውንት ፍጠረው ሙሉ access ያግኙ</span><br>
+            <strong>Bundle 700 ETB → Charts, Demo, Journal, ሁሉም tools</strong>
+        </div>
+        <div class="tb-input-wrap" style="margin-bottom:10px;">
+            <input type="text" id="tbNameSignup" class="tb-input"
+                placeholder="ስምዎ (ሙሉ ስም)"
+                autocomplete="name"
+                onkeydown="if(event.key==='Enter')document.getElementById('tbEmailSignup').focus()">
+        </div>
+        <div class="tb-input-wrap" style="margin-bottom:10px;">
+            <input type="email" id="tbEmailSignup" class="tb-input"
+                placeholder="Email አድራሻ"
+                autocomplete="email"
+                onkeydown="if(event.key==='Enter')document.getElementById('tbPwSignup').focus()">
+        </div>
+        <div class="tb-input-wrap">
+            <input type="password" id="tbPwSignup" class="tb-input"
+                placeholder="Password (ቢያንስ 6 ፊደል)"
+                autocomplete="new-password"
+                onkeydown="if(event.key==='Enter')tbDoSignup()">
+            <button class="tb-eye" onclick="tbToggleEye('tbPwSignup','tbEyeSignup')"><i class="fas fa-eye" id="tbEyeSignup"></i></button>
+        </div>
+        <div class="tb-error" id="tbErrorSignup" style="display:none;">
+            <i class="fas fa-circle-xmark"></i>
+            <span id="tbErrorMsgSignup">ስህተት ተፈጥሯል።</span>
+        </div>
+        <button class="tb-submit" id="tbSubmitSignup" onclick="tbDoSignup()">
+            <i class="fas fa-user-plus"></i>
+            <span id="tbSubmitSignupTxt">አካውንት ፍጠሩ</span>
+        </button>
+        <div class="tb-modal-footer">
+            <span>አካውንት አለዎት?</span>
+            <button onclick="tbSwitchTab('login')" style="background:none;border:none;color:#6366f1;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem;">ይግቡ →</button>
+        </div>
     </div>
-    <button class="tb-submit" id="tbSubmit" onclick="tbDoLogin()">
-        <i class="fas fa-unlock-keyhole"></i>
-        <span id="tbSubmitTxt" data-am="ሙሉ Access ያግኙ" data-en="Get Full Access">ሙሉ Access ያግኙ</span>
-    </button>
-    <div class="tb-modal-footer">
-        <span data-am="Password የለዎትም?" data-en="No password?">Password የለዎትም?</span>
-        <a href="https://t.me/tagbridge123?text=%E1%88%B0%E1%88%8B%E1%88%9D%21%20%E1%8E%A6%E1%88%�%E1%88%AD%E1%8A%AD%E1%88%B5%20%2B%20%E1%8A%AD%E1%88%AA%E1%8D%95%E1%89%B6%20%E1%8C%A5%E1%89%85%E1%88%8D%20%E1%89%A260%20700%20%E1%89%A5%E1%88%AD%20%E1%88%9B%E1%8B%98%E1%8B%9D%20%E1%8A%A5%E1%8A%93%20%E1%8D%93%E1%88%B5%E1%8C%B0%E1%88%AD%E1%8B%B5%20%E1%88%9B%E1%8C%8D%E1%8A%98%E1%89%B5%20%E1%8A%A5%E1%8D%88%E1%88%8D%E1%8C%8B%E1%88%88%E1%88%81%E1%8A%95%E1%8A%A1" target="_blank" onclick="this.href='https://t.me/tagbridge123?text='+encodeURIComponent('ሰላም! ፎሬክስ + ክሪፕቶ ጥቅል በ 700 ብር ማዘዝ እና ፓስወርድ ማግኘት እፈልጋለሁ።')">
-            <i class="fab fa-telegram"></i> <span data-am="ፓስወርድ ያግኙ" data-en="Get Password">ፓስወርድ ያግኙ</span>
-        </a>
+
+    <!-- FORGOT PASSWORD FORM -->
+    <div id="tbFormForgot" style="display:none;">
+        <div class="tb-modal-info">
+            <i class="fas fa-envelope"></i>
+            <span>Email ያስገቡ — reset link እንልካለን</span>
+        </div>
+        <div class="tb-input-wrap">
+            <input type="email" id="tbEmailForgot" class="tb-input"
+                placeholder="Email አድራሻ"
+                onkeydown="if(event.key==='Enter')tbDoForgot()">
+        </div>
+        <div class="tb-error" id="tbErrorForgot" style="display:none;">
+            <i class="fas fa-circle-xmark"></i>
+            <span id="tbErrorMsgForgot">ስህተት ተፈጥሯል።</span>
+        </div>
+        <div class="tb-success" id="tbSuccessForgot" style="display:none;">
+            <i class="fas fa-check-circle"></i>
+            <span>Reset link ወደ Email ተልኳል! ✅</span>
+        </div>
+        <button class="tb-submit" id="tbSubmitForgot" onclick="tbDoForgot()">
+            <i class="fas fa-paper-plane"></i> Reset Link ላክ
+        </button>
+        <div class="tb-modal-footer">
+            <button onclick="tbSwitchTab('login')" style="background:none;border:none;color:#6366f1;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem;">← ወደ Login ተመለስ</button>
+        </div>
     </div>
 </div>
 
@@ -1710,6 +1797,155 @@ function showAnalysisToast(msg) {
     document.body.appendChild(t);
     setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 3000);
 }
+</script>
+
+<!-- ══ SUPABASE AUTH SYSTEM ══ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function() {
+    var SUPA_URL = 'https://safiaebivrnrghhfybwn.supabase.co';
+    var SUPA_KEY = 'sb_publishable_KPJbVaINyoOSibgAFHz6dQ_T6ArIGNc';
+    var supabase = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+    var TB_KEY   = 'tb-access-v1';
+    var TB_BUYER = 'tb-buyer-v1';
+
+    // ── Tab switch ──
+    window.tbSwitchTab = function(tab) {
+        document.getElementById('tbFormLogin').style.display  = tab === 'login'  ? '' : 'none';
+        document.getElementById('tbFormSignup').style.display = tab === 'signup' ? '' : 'none';
+        document.getElementById('tbFormForgot').style.display = tab === 'forgot' ? '' : 'none';
+        document.getElementById('tabLogin').classList.toggle('active',  tab === 'login');
+        document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+        ['tbError','tbErrorSignup','tbErrorForgot','tbSuccessForgot'].forEach(function(id){
+            var el = document.getElementById(id); if(el) el.style.display='none';
+        });
+    };
+
+    // ── Eye toggle ──
+    window.tbToggleEye = function(inputId, iconId) {
+        var inp  = document.getElementById(inputId  || 'tbPwLogin');
+        var icon = document.getElementById(iconId   || 'tbEyeLogin');
+        if (!inp) return;
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        if (icon) icon.className = inp.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    };
+
+    // ── Forgot password ──
+    window.tbForgotPassword = function() { tbSwitchTab('forgot'); };
+
+    // ── LOGIN ──
+    window.tbDoLogin = async function() {
+        var email = (document.getElementById('tbEmailLogin').value || '').trim();
+        var pw    = (document.getElementById('tbPwLogin').value    || '').trim();
+        var errEl = document.getElementById('tbError');
+        var msgEl = document.getElementById('tbErrorMsg');
+        var btn   = document.getElementById('tbSubmit');
+        var txt   = document.getElementById('tbSubmitTxt');
+        if (!email || !pw) {
+            errEl.style.display='flex'; msgEl.textContent='Email እና Password ያስገቡ።'; return;
+        }
+        btn.disabled=true; txt.textContent='እየገባ ነው...';
+        errEl.style.display='none';
+        var result = await supabase.auth.signInWithPassword({ email: email, password: pw });
+        btn.disabled=false; txt.textContent='ይግቡ';
+        if (result.error) {
+            errEl.style.display='flex';
+            msgEl.textContent = result.error.message.includes('Invalid') ? 'Email ወይም Password ትክክል አይደለም።' : result.error.message;
+            return;
+        }
+        var user = result.data.user;
+        var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
+        localStorage.setItem(TB_KEY,   'supabase-' + user.id);
+        localStorage.setItem(TB_BUYER, name);
+        tbCloseLogin();
+        tbUnlockSite(name);
+        setTimeout(function(){
+            var el = document.getElementById('charts');
+            if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+        }, 400);
+    };
+
+    // ── SIGN UP ──
+    window.tbDoSignup = async function() {
+        var name  = (document.getElementById('tbNameSignup').value  || '').trim();
+        var email = (document.getElementById('tbEmailSignup').value || '').trim();
+        var pw    = (document.getElementById('tbPwSignup').value    || '').trim();
+        var errEl = document.getElementById('tbErrorSignup');
+        var msgEl = document.getElementById('tbErrorMsgSignup');
+        var btn   = document.getElementById('tbSubmitSignup');
+        var txt   = document.getElementById('tbSubmitSignupTxt');
+        if (!name)              { errEl.style.display='flex'; msgEl.textContent='ስምዎን ያስገቡ።'; return; }
+        if (!email)             { errEl.style.display='flex'; msgEl.textContent='Email ያስገቡ።'; return; }
+        if (pw.length < 6)      { errEl.style.display='flex'; msgEl.textContent='Password ቢያንስ 6 ፊደል መሆን አለበት።'; return; }
+        btn.disabled=true; txt.textContent='እየፈጠረ ነው...';
+        errEl.style.display='none';
+        var result = await supabase.auth.signUp({
+            email: email, password: pw,
+            options: { data: { full_name: name } }
+        });
+        btn.disabled=false; txt.textContent='አካውንት ፍጠሩ';
+        if (result.error) {
+            errEl.style.display='flex';
+            msgEl.textContent = result.error.message.includes('already') ? 'ይህ Email አስቀድሞ ተመዝግቧል። ይግቡ።' : result.error.message;
+            return;
+        }
+        var user = result.data.user;
+        localStorage.setItem(TB_KEY,   'supabase-' + user.id);
+        localStorage.setItem(TB_BUYER, name);
+        tbCloseLogin();
+        tbUnlockSite(name);
+        setTimeout(function(){
+            var el = document.getElementById('charts');
+            if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+        }, 400);
+    };
+
+    // ── FORGOT PASSWORD ──
+    window.tbDoForgot = async function() {
+        var email = (document.getElementById('tbEmailForgot').value || '').trim();
+        var errEl = document.getElementById('tbErrorForgot');
+        var sucEl = document.getElementById('tbSuccessForgot');
+        var btn   = document.getElementById('tbSubmitForgot');
+        if (!email) { errEl.style.display='flex'; document.getElementById('tbErrorMsgForgot').textContent='Email ያስገቡ።'; return; }
+        btn.disabled=true; btn.textContent='እየላከ ነው...';
+        errEl.style.display='none'; sucEl.style.display='none';
+        var result = await supabase.auth.resetPasswordForEmail(email, {
+            redirectTo: 'https://www-tag-bridge.vercel.app/'
+        });
+        btn.disabled=false; btn.innerHTML='<i class="fas fa-paper-plane"></i> Reset Link ላክ';
+        if (result.error) { errEl.style.display='flex'; document.getElementById('tbErrorMsgForgot').textContent=result.error.message; return; }
+        sucEl.style.display='flex';
+    };
+
+    // ── On page load: check Supabase session ──
+    supabase.auth.getSession().then(function(result) {
+        var session = result.data && result.data.session;
+        if (session && session.user) {
+            var user = session.user;
+            var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
+            localStorage.setItem(TB_KEY,   'supabase-' + user.id);
+            localStorage.setItem(TB_BUYER, name);
+            tbUnlockSite(name);
+            setTimeout(function(){
+                var el = document.getElementById('charts');
+                if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+            }, 500);
+        }
+    });
+
+    // ── Logout ──
+    var origLogout = window.tbLogout;
+    window.tbLogout = async function() {
+        await supabase.auth.signOut();
+        if (origLogout) origLogout();
+        else {
+            localStorage.removeItem(TB_KEY);
+            localStorage.removeItem(TB_BUYER);
+            location.reload();
+        }
+    };
+
+})();
 </script>
 
 <!-- ══ TAG BRIDGE LOGIN GATE ══ -->
