@@ -2219,11 +2219,9 @@ function lockAll() {
 }
 
 // ═══ PAGE LOAD ═══
-// No preview needed — sections always visible
-// Just scroll to books on first visit
+// Sections always visible — scroll to top/books on first visit
 function startPreview() {
-    var books = document.getElementById('books-preview');
-    if (books) books.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 window.addEventListener('load', function() {
@@ -2256,18 +2254,10 @@ window.addEventListener('load', function() {
             if (pc.data) localStorage.setItem(TB_PREM, '1');
             else         localStorage.removeItem(TB_PREM);
             unlockFree(name);
-            setTimeout(function() {
-                var el = document.getElementById('charts');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 500);
         } else if (isLoggedIn()) {
             // localStorage has token but no Supabase session (TAG1 or old)
             var buyer = localStorage.getItem(TB_BUYER) || 'Member';
             unlockFree(buyer);
-            setTimeout(function() {
-                var el = document.getElementById('charts');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 400);
         } else {
             // No session, no token → 10s preview
             startPreview();
@@ -2347,13 +2337,7 @@ window.tbDoLogin = async function() {
     else         localStorage.removeItem(TB_PREM);
     tbCloseLogin();
     unlockFree(name);
-    setTimeout(function() {
-        var el = document.getElementById('charts');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 400);
-};
-
-// ═══ SIGN UP ═══
+    // Stay on current page — don't scroll to charts
 var _pendingUserId   = null;
 var _pendingUserName = null;
 
