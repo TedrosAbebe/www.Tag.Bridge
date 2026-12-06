@@ -245,6 +245,39 @@
             <button onclick="tbSwitchTab('login')" style="background:none;border:none;color:#6366f1;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem;">← ወደ Login ተመለስ</button>
         </div>
     </div>
+
+    <!-- ACCESS CODE FORM (after signup) -->
+    <div id="tbFormAccessCode" style="display:none;">
+        <div class="tb-modal-info" style="background:rgba(99,102,241,.08);border-color:rgba(99,102,241,.25);">
+            <i class="fas fa-key" style="color:#6366f1;"></i>
+            <span>አካውንት ተፈጠረ! ✅<br>አሁን <strong>Access Code</strong> ያስገቡ።</span>
+        </div>
+        <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:.8rem;color:#f59e0b;line-height:1.6;">
+            <i class="fas fa-info-circle"></i>
+            <strong> Code የሌዎትም?</strong><br>
+            መጽሃፍ ሲዘዙ Telegram ላይ Code ይላክሎታል።<br>
+            <a href="https://t.me/tagbridge123?text=ሰላም! Access Code እፈልጋለሁ።" target="_blank" style="color:#f59e0b;font-weight:700;">→ @tagbridge123 ያናግሩ</a>
+        </div>
+        <div class="tb-input-wrap">
+            <input type="text" id="tbAccessCodeInput" class="tb-input"
+                placeholder="Access Code (e.g. TB-2025-FOREX)"
+                autocomplete="off"
+                style="text-transform:uppercase;letter-spacing:1px;"
+                oninput="this.value=this.value.toUpperCase()"
+                onkeydown="if(event.key==='Enter')tbDoAccessCode()">
+        </div>
+        <div class="tb-error" id="tbErrorAccessCode" style="display:none;">
+            <i class="fas fa-circle-xmark"></i>
+            <span id="tbErrorMsgAccessCode">Code ትክክል አይደለም።</span>
+        </div>
+        <button class="tb-submit" id="tbSubmitAccessCode" onclick="tbDoAccessCode()">
+            <i class="fas fa-unlock-keyhole"></i>
+            <span id="tbSubmitAccessCodeTxt">Code አረጋግጥ → ሙሉ Access</span>
+        </button>
+        <div class="tb-modal-footer">
+            <button onclick="tbSwitchTab('login')" style="background:none;border:none;color:#aaa;font-size:.78rem;cursor:pointer;font-family:inherit;">ሌላ አካውንት? ← ተመለስ</button>
+        </div>
+    </div>
 </div>
 
 <div id="scrollProgress" class="scroll-progress"></div>
@@ -1811,12 +1844,16 @@ function showAnalysisToast(msg) {
 
     // ── Tab switch ──
     window.tbSwitchTab = function(tab) {
-        document.getElementById('tbFormLogin').style.display  = tab === 'login'  ? '' : 'none';
-        document.getElementById('tbFormSignup').style.display = tab === 'signup' ? '' : 'none';
-        document.getElementById('tbFormForgot').style.display = tab === 'forgot' ? '' : 'none';
+        document.getElementById('tbFormLogin').style.display      = tab === 'login'      ? '' : 'none';
+        document.getElementById('tbFormSignup').style.display     = tab === 'signup'     ? '' : 'none';
+        document.getElementById('tbFormForgot').style.display     = tab === 'forgot'     ? '' : 'none';
+        document.getElementById('tbFormAccessCode').style.display = tab === 'accesscode' ? '' : 'none';
+        // tabs bar — hide on accesscode/forgot
+        var tabsBar = document.querySelector('.tb-auth-tabs');
+        if (tabsBar) tabsBar.style.display = (tab === 'accesscode' || tab === 'forgot') ? 'none' : '';
         document.getElementById('tabLogin').classList.toggle('active',  tab === 'login');
         document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
-        ['tbError','tbErrorSignup','tbErrorForgot','tbSuccessForgot'].forEach(function(id){
+        ['tbError','tbErrorSignup','tbErrorForgot','tbSuccessForgot','tbErrorAccessCode'].forEach(function(id){
             var el = document.getElementById(id); if(el) el.style.display='none';
         });
     };
@@ -1855,6 +1892,22 @@ function showAnalysisToast(msg) {
         }
         var user = result.data.user;
         var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
+
+        // Check if user has verified access code
+        var codeCheck = await supabase
+            .from('access_codes')
+            .select('id')
+            .eq('used_by', user.id)
+            .single();
+
+        if (codeCheck.error || !codeCheck.data) {
+            // No code verified yet — show access code screen
+            _signedUpUserId   = user.id;
+            _signedUpUserName = name;
+            tbSwitchTab('accesscode');
+            return;
+        }
+
         localStorage.setItem(TB_KEY,   'supabase-' + user.id);
         localStorage.setItem(TB_BUYER, name);
         tbCloseLogin();
@@ -1866,6 +1919,9 @@ function showAnalysisToast(msg) {
     };
 
     // ── SIGN UP ──
+    var _signedUpUserId   = null;
+    var _signedUpUserName = null;
+
     window.tbDoSignup = async function() {
         var name  = (document.getElementById('tbNameSignup').value  || '').trim();
         var email = (document.getElementById('tbEmailSignup').value || '').trim();
@@ -1874,9 +1930,9 @@ function showAnalysisToast(msg) {
         var msgEl = document.getElementById('tbErrorMsgSignup');
         var btn   = document.getElementById('tbSubmitSignup');
         var txt   = document.getElementById('tbSubmitSignupTxt');
-        if (!name)              { errEl.style.display='flex'; msgEl.textContent='ስምዎን ያስገቡ።'; return; }
-        if (!email)             { errEl.style.display='flex'; msgEl.textContent='Email ያስገቡ።'; return; }
-        if (pw.length < 6)      { errEl.style.display='flex'; msgEl.textContent='Password ቢያንስ 6 ፊደል መሆን አለበት።'; return; }
+        if (!name)         { errEl.style.display='flex'; msgEl.textContent='ስምዎን ያስገቡ።'; return; }
+        if (!email)        { errEl.style.display='flex'; msgEl.textContent='Email ያስገቡ።'; return; }
+        if (pw.length < 6) { errEl.style.display='flex'; msgEl.textContent='Password ቢያንስ 6 ፊደል መሆን አለበት።'; return; }
         btn.disabled=true; txt.textContent='እየፈጠረ ነው...';
         errEl.style.display='none';
         var result = await supabase.auth.signUp({
@@ -1889,11 +1945,53 @@ function showAnalysisToast(msg) {
             msgEl.textContent = result.error.message.includes('already') ? 'ይህ Email አስቀድሞ ተመዝግቧል። ይግቡ።' : result.error.message;
             return;
         }
-        var user = result.data.user;
-        localStorage.setItem(TB_KEY,   'supabase-' + user.id);
-        localStorage.setItem(TB_BUYER, name);
+        // Signup succeeded — store user info, show access code screen
+        _signedUpUserId   = result.data.user.id;
+        _signedUpUserName = name;
+        tbSwitchTab('accesscode');
+    };
+
+    // ── ACCESS CODE VERIFY ──
+    window.tbDoAccessCode = async function() {
+        var code  = (document.getElementById('tbAccessCodeInput').value || '').trim().toUpperCase();
+        var errEl = document.getElementById('tbErrorAccessCode');
+        var msgEl = document.getElementById('tbErrorMsgAccessCode');
+        var btn   = document.getElementById('tbSubmitAccessCode');
+        var txt   = document.getElementById('tbSubmitAccessCodeTxt');
+        if (!code) { errEl.style.display='flex'; msgEl.textContent='Access Code ያስገቡ።'; return; }
+        btn.disabled=true; txt.textContent='እያረጋገጠ ነው...';
+        errEl.style.display='none';
+
+        // Check if code exists and is unused
+        var check = await supabase
+            .from('access_codes')
+            .select('id, used_by')
+            .eq('code', code)
+            .single();
+
+        if (check.error || !check.data) {
+            btn.disabled=false; txt.textContent='Code አረጋግጥ → ሙሉ Access';
+            errEl.style.display='flex'; msgEl.textContent='Code ትክክል አይደለም። እንደገና ሞክሩ።';
+            return;
+        }
+        if (check.data.used_by && check.data.used_by !== _signedUpUserId) {
+            btn.disabled=false; txt.textContent='Code አረጋግጥ → ሙሉ Access';
+            errEl.style.display='flex'; msgEl.textContent='ይህ Code አስቀድሞ ጥቅም ላይ ውሏል።';
+            return;
+        }
+
+        // Mark code as used
+        await supabase
+            .from('access_codes')
+            .update({ used_by: _signedUpUserId, used_at: new Date().toISOString() })
+            .eq('code', code);
+
+        btn.disabled=false; txt.textContent='Code አረጋግጥ → ሙሉ Access';
+        // Grant access
+        localStorage.setItem(TB_KEY,   'supabase-' + _signedUpUserId);
+        localStorage.setItem(TB_BUYER, _signedUpUserName || 'Member');
         tbCloseLogin();
-        tbUnlockSite(name);
+        tbUnlockSite(_signedUpUserName || 'Member');
         setTimeout(function(){
             var el = document.getElementById('charts');
             if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
@@ -1918,11 +2016,27 @@ function showAnalysisToast(msg) {
     };
 
     // ── On page load: check Supabase session ──
-    supabase.auth.getSession().then(function(result) {
+    supabase.auth.getSession().then(async function(result) {
         var session = result.data && result.data.session;
         if (session && session.user) {
             var user = session.user;
             var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
+
+            // Check access code
+            var codeCheck = await supabase
+                .from('access_codes')
+                .select('id')
+                .eq('used_by', user.id)
+                .single();
+
+            if (codeCheck.error || !codeCheck.data) {
+                // Not verified — show access code screen
+                _signedUpUserId   = user.id;
+                _signedUpUserName = name;
+                setTimeout(function(){ tbOpenLogin(); tbSwitchTab('accesscode'); }, 800);
+                return;
+            }
+
             localStorage.setItem(TB_KEY,   'supabase-' + user.id);
             localStorage.setItem(TB_BUYER, name);
             tbUnlockSite(name);
