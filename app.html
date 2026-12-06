@@ -2263,12 +2263,16 @@ function lockAll() {
 
 // ═══ INSTANT SHOW (before Supabase async) ═══
 document.addEventListener('DOMContentLoaded', function () {
-    // app.html — TAG1 page: show all sections with overlays immediately
-    showAllSections();
-    // If already logged in, unlock without overlays
-    if (isLoggedIn()) {
-        unlockFree(localStorage.getItem('tb-buyer-v1') || 'Member');
-    }
+    // app.html: always show all sections
+    var ALL = ['charts','demo','journal','backtest','market-sessions','calculators','calendar-news','academy-preview'];
+    ALL.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = 'block';
+    });
+    var v = document.getElementById('videosInlineSection');
+    if (v) v.style.display = 'block';
+    var t = document.getElementById('tools-section');
+    if (t) t.style.display = 'none';
 });
 
 // ═══ PAGE LOAD ═══
