@@ -1196,10 +1196,19 @@
       <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--text-primary,#fff);display:flex;align-items:center;gap:8px;"><i class="fas fa-camera" style="color:#3b82f6;"></i> Analysis አስቀምጥ</h3>
       <button onclick="closeAnalysisModal()" style="background:none;border:none;color:var(--text-secondary,#aaa);font-size:1.3rem;cursor:pointer;padding:4px;">✕</button>
     </div>
-    <!-- Screenshot preview -->
-    <div id="analysisScreenshotWrap" style="border-radius:10px;overflow:hidden;margin-bottom:16px;min-height:120px;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;">
-      <span id="analysisScreenshotLoading" style="color:#aaa;font-size:.85rem;"><i class="fas fa-spinner fa-spin"></i> Screenshot እየወሰደ ነው...</span>
-      <img id="analysisScreenshotImg" src="" alt="chart screenshot" style="display:none;width:100%;border-radius:10px;">
+    <!-- Screenshot Upload -->
+    <div id="analysisScreenshotWrap" style="border-radius:10px;overflow:hidden;margin-bottom:16px;">
+      <!-- Upload area -->
+      <label id="analysisUploadLabel" for="analysisUploadInput" style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px;background:rgba(59,130,246,.07);border:2px dashed rgba(59,130,246,.35);border-radius:10px;cursor:pointer;gap:8px;transition:.2s;">
+        <i class="fas fa-cloud-upload-alt" style="font-size:1.8rem;color:#3b82f6;"></i>
+        <span style="color:#aaa;font-size:.82rem;text-align:center;">Chart screenshot ይምረጡ<br><span style="color:#3b82f6;font-weight:700;">📁 Browse / 📷 Camera</span></span>
+        <input type="file" id="analysisUploadInput" accept="image/*" capture="environment" style="display:none;" onchange="analysisHandleUpload(event)">
+      </label>
+      <!-- Preview (hidden until image selected) -->
+      <div id="analysisImgPreview" style="display:none;position:relative;">
+        <img id="analysisScreenshotImg" src="" alt="chart screenshot" style="width:100%;border-radius:10px;display:block;">
+        <button onclick="analysisClearUpload()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);border:none;color:#fff;border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:.9rem;">✕</button>
+      </div>
     </div>
     <!-- Fields -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
@@ -1424,7 +1433,6 @@
 <script src="/script.js" defer></script>
 <script src="/dashboard.js" defer></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script>
 // On load: TAG1 → full access immediately; normal login → charts; no token → 10s preview
 window.addEventListener('load', function() {
@@ -1483,24 +1491,29 @@ function openAnalysisModal() {
     currentAnalysisBias = 'neutral';
     setAnalysisBias('neutral');
     document.getElementById('analysisNotesInput').value = '';
-    // Take screenshot
+    // Reset upload
+    analysisClearUpload();
+}
+
+function analysisHandleUpload(event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        currentAnalysisScreenshot = e.target.result;
+        document.getElementById('analysisScreenshotImg').src = currentAnalysisScreenshot;
+        document.getElementById('analysisUploadLabel').style.display = 'none';
+        document.getElementById('analysisImgPreview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+function analysisClearUpload() {
     currentAnalysisScreenshot = null;
-    document.getElementById('analysisScreenshotImg').style.display = 'none';
-    document.getElementById('analysisScreenshotLoading').style.display = 'inline';
-    var chartEl = document.getElementById('tvChartContainer') || document.getElementById('chartContainer');
-    if (chartEl && typeof html2canvas !== 'undefined') {
-        html2canvas(chartEl, { useCORS: true, allowTaint: true, scale: 1, logging: false }).then(function(canvas) {
-            currentAnalysisScreenshot = canvas.toDataURL('image/jpeg', 0.7);
-            var img = document.getElementById('analysisScreenshotImg');
-            img.src = currentAnalysisScreenshot;
-            img.style.display = 'block';
-            document.getElementById('analysisScreenshotLoading').style.display = 'none';
-        }).catch(function() {
-            document.getElementById('analysisScreenshotLoading').innerHTML = '<i class="fas fa-image"></i> Screenshot አልተሳካም (manual notes ብቻ)';
-        });
-    } else {
-        document.getElementById('analysisScreenshotLoading').innerHTML = '<i class="fas fa-image"></i> Screenshot loading...';
-    }
+    document.getElementById('analysisUploadInput').value = '';
+    document.getElementById('analysisScreenshotImg').src = '';
+    document.getElementById('analysisUploadLabel').style.display = 'flex';
+    document.getElementById('analysisImgPreview').style.display = 'none';
 }
 
 function closeAnalysisModal() {
