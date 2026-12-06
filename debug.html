@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Debug</title></head>
+<body>
+<h2>Tag Bridge Debug</h2>
+<div id="out" style="font-family:monospace;font-size:14px;"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var out = document.getElementById('out');
+function log(msg, color) {
+    var d = document.createElement('div');
+    d.style.color = color || '#000';
+    d.textContent = new Date().toLocaleTimeString() + ' — ' + msg;
+    out.appendChild(d);
+}
+
+log('1. Page loaded', 'green');
+log('2. supabase library: ' + (typeof window.supabase), window.supabase ? 'green' : 'red');
+
+var SUPA_URL = 'https://safiaebivrnrghhfybwn.supabase.co';
+var SUPA_KEY = 'sb_publishable_KPJbVaINyoOSibgAFHz6dQ_T6ArIGNc';
+
+try {
+    var supa = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+    log('3. Supabase client created OK', 'green');
+    
+    supa.auth.getSession().then(function(res) {
+        log('4. getSession: ' + JSON.stringify(res.data), 'blue');
+        log('5. error: ' + JSON.stringify(res.error), res.error ? 'red' : 'green');
+    });
+} catch(e) {
+    log('3. ERROR: ' + e.message, 'red');
+}
+
+log('4. localStorage TB_KEY: ' + localStorage.getItem('tb-access-v1'), 'blue');
+log('5. localStorage TB_TAG1: ' + localStorage.getItem('tb-tag1-seen'), 'blue');
+log('6. URL key: ' + new URLSearchParams(window.location.search).get('key'), 'blue');
+
+// Test tbOpenLogin
+setTimeout(function() {
+    log('7. typeof tbOpenLogin: ' + typeof window.tbOpenLogin, typeof window.tbOpenLogin === 'function' ? 'green' : 'red');
+    log('8. typeof tbDoLogin: ' + typeof window.tbDoLogin, typeof window.tbDoLogin === 'function' ? 'green' : 'red');
+    log('9. typeof showAllSections: ' + typeof window.showAllSections, typeof window.showAllSections === 'function' ? 'green' : 'red');
+}, 2000);
+</script>
+</body>
+</html>
