@@ -2151,11 +2151,41 @@ function isLoggedIn() { return !!localStorage.getItem(TB_KEY); }
 function isPremium()  { return localStorage.getItem(TB_PREM) === '1'; }
 function isTag1Seen() { return localStorage.getItem(TB_TAG1) === '1'; }
 
-// ═══ SHOW SECTIONS (TAG1 — visible but not usable without login) ═══
+// ═══ SHOW SECTIONS WITH OVERLAY (TAG1 — visible but login required) ═══
 function showAllSections() {
     ALL_IDS.forEach(function (id) {
         var el = document.getElementById(id);
-        if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
+        if (!el) return;
+        el.classList.remove('tb-locked');
+        el.style.removeProperty('display');
+        // Add overlay if not already there
+        if (!el.querySelector('.tb-section-overlay')) {
+            var labels = {
+                'charts':          ['📊', 'Charts ለመጠቀም Login ያድርጉ', 'Trend lines, analysis tools ሁሉም ይጠቀሙ'],
+                'demo':            ['💰', 'Demo Account ለመጠቀም Login ያድርጉ', 'ያለ ስጋት trade ይለማመዱ'],
+                'journal':         ['📒', 'Journal ለመጠቀም Login ያድርጉ', 'Trades ይመዝግቡ, performance ይከታተሉ'],
+                'backtest':        ['🧪', 'Backtesting ለመጠቀም Login ያድርጉ', 'Strategy ያለፈ ዋጋ ላይ ይሞክሩ'],
+                'market-sessions': ['🕐', 'Market Sessions ለማየት Login ያድርጉ', 'Live session times ይከታተሉ'],
+                'calculators':     ['🧮', 'Calculators ለመጠቀም Login ያድርጉ', 'Position size, Risk % ያሰሉ'],
+                'calendar-news':   ['📰', 'News Calendar ለማየት Login ያድርጉ', 'NFP, CPI ዕለታዊ ዜናዎች'],
+                'academy-preview': ['🎓', 'Academy ለመጠቀም Premium Code ያስገቡ', 'Videos + full Academy access']
+            };
+            var info  = labels[id] || ['🔐', 'ለመጠቀም Login ያድርጉ', ''];
+            var isPrem = PREMIUM_IDS.indexOf(id) !== -1;
+            var overlay = document.createElement('div');
+            overlay.className = 'tb-section-overlay';
+            overlay.innerHTML =
+                '<div class="tb-section-overlay-box">' +
+                '<div class="tb-section-overlay-icon">' + info[0] + '</div>' +
+                '<div class="tb-section-overlay-title">' + info[1] + '</div>' +
+                (info[2] ? '<div class="tb-section-overlay-sub">' + info[2] + '</div>' : '') +
+                '<button class="tb-section-overlay-btn" onclick="' + (isPrem ? 'tbOpenPremiumCode()' : 'tbOpenLogin()') + '">' +
+                '<i class="fas fa-' + (isPrem ? 'key' : 'sign-in-alt') + '"></i> ' +
+                (isPrem ? 'Premium Code ያስገቡ' : 'Login / Sign Up') +
+                '</button>' +
+                '</div>';
+            el.appendChild(overlay);
+        }
     });
     var v = document.getElementById('videosInlineSection');
     var t = document.getElementById('tools-section');
@@ -2163,11 +2193,16 @@ function showAllSections() {
     if (t) t.style.display = 'none';
 }
 
-// ═══ UNLOCK FREE (after login) ═══
+// ═══ UNLOCK FREE (after login — remove overlays) ═══
 function unlockFree(name) {
     FREE_IDS.forEach(function (id) {
         var el = document.getElementById(id);
-        if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
+        if (!el) return;
+        el.classList.remove('tb-locked');
+        el.style.removeProperty('display');
+        // Remove overlay
+        var ov = el.querySelector('.tb-section-overlay');
+        if (ov) ov.remove();
     });
     var v = document.getElementById('videosInlineSection');
     var t = document.getElementById('tools-section');
@@ -2194,7 +2229,12 @@ function unlockPremium() {
     localStorage.setItem(TB_PREM, '1');
     PREMIUM_IDS.forEach(function (id) {
         var el = document.getElementById(id);
-        if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
+        if (!el) return;
+        el.classList.remove('tb-locked');
+        el.style.removeProperty('display');
+        // Remove overlay
+        var ov = el.querySelector('.tb-section-overlay');
+        if (ov) ov.remove();
     });
     document.querySelectorAll('.vid-inline-item').forEach(function (item) {
         var lock = item.querySelector('.vid-inline-lock i');
