@@ -2271,6 +2271,11 @@ function lockAll() {
 // ═══ INSTANT SHOW (before Supabase async) ═══
 document.addEventListener('DOMContentLoaded', function () {
     var urlKey = new URLSearchParams(window.location.search).get('key');
+    if (urlKey === 'TAG1') {
+        // Store TAG1 seen and clean URL immediately
+        localStorage.setItem(TB_TAG1, '1');
+        window.history.replaceState({}, '', window.location.pathname);
+    }
     if (urlKey === 'TAG1' || isTag1Seen() || isLoggedIn()) {
         ALL_IDS.forEach(function (id) {
             var el = document.getElementById(id);
@@ -2289,9 +2294,7 @@ window.addEventListener('load', function () {
     var urlKey = urlParams.get('key');
 
     // TAG1 master link
-    if (urlKey === 'TAG1') {
-        localStorage.setItem(TB_TAG1, '1');
-        window.history.replaceState({}, '', window.location.pathname);
+    if (urlKey === 'TAG1' || isTag1Seen()) {
         showAllSections();
         if (isLoggedIn()) {
             unlockFree(localStorage.getItem(TB_BUYER) || 'Member');
