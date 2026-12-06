@@ -351,6 +351,9 @@
                 <span class="ctt-icon">🌙</span>
                 <span class="ctt-label" id="chartThemeLabel">Dark</span>
             </button>
+            <button class="chart-save-analysis-btn" onclick="openAnalysisModal()" title="Analysis አስቀምጥ">
+                <i class="fas fa-camera"></i> <span data-am="Analysis አስቀምጥ" data-en="Save Analysis">Analysis አስቀምጥ</span>
+            </button>
             <button class="chart-fs-btn" onclick="toggleChartFullscreen()"><i class="fas fa-expand"></i></button>
         </div>
     </div>
@@ -800,6 +803,15 @@
         <div class="jstat-card"><div class="jstat-icon rr"><i class="fas fa-balance-scale"></i></div><div class="jstat-data"><div class="jstat-val" id="js-avgrr">0.00</div><div class="jstat-lbl" data-am="አማካይ R:R ጥምርታ" data-en="Avg R:R">Avg R:R</div></div></div>
     </div>
     <div class="journal-win-bar-wrap"><div class="journal-win-bar-fill" id="journalWinBar" style="width:50%;"></div></div>
+
+    <!-- Journal Tabs -->
+    <div class="journal-tabs">
+        <button class="journal-tab active" onclick="switchJournalTab('trades',this)"><i class="fas fa-list-check"></i> <span data-am="ትሬዶች" data-en="Trades">ትሬዶች</span></button>
+        <button class="journal-tab" onclick="switchJournalTab('analysis',this)"><i class="fas fa-camera"></i> <span data-am="Analysis History" data-en="Analysis History">Analysis History</span></button>
+    </div>
+
+    <!-- Trades Tab -->
+    <div id="journalTabTrades">
     <div class="journal-actions">
         <button class="btn-primary" onclick="openTradeModal()"><i class="fas fa-plus"></i> <span data-am="አዲስ ትሬድ መዝግብ" data-en="Add Trade">አዲስ ትሬድ መዝግብ</span></button>
         <button class="btn-outline" onclick="exportJournal()"><i class="fas fa-file-export"></i> Export CSV</button>
@@ -813,6 +825,17 @@
                 <tr class="empty-row"><td colspan="13"><i class="fas fa-journal-whills"></i><br><span data-am="ምንም የተመዘገበ ትሬድ የለም!" data-en="No trades logged yet!">No trades logged yet — start adding!</span></td></tr>
             </tbody>
         </table>
+    </div>
+    </div>
+
+    <!-- Analysis History Tab -->
+    <div id="journalTabAnalysis" style="display:none;">
+        <div class="analysis-actions">
+            <button class="btn-outline danger" onclick="clearAllAnalysis()"><i class="fas fa-trash"></i> <span data-am="ሁሉን አጥፋ" data-en="Clear All">ሁሉን አጥፋ</span></button>
+        </div>
+        <div class="analysis-grid" id="analysisGrid">
+            <div class="analysis-empty"><i class="fas fa-camera"></i><br><span data-am="ምንም analysis አልተቀመጠም። Charts ላይ 📸 ይጫኑ!" data-en="No analysis saved yet. Click 📸 on the Charts section!">ምንም analysis አልተቀመጠም። Charts ላይ 📸 ይጫኑ!</span></div>
+        </div>
     </div>
 </div>
 </section>
@@ -1166,6 +1189,51 @@
 </div>
 </section>
 
+<!-- ANALYSIS SAVE MODAL -->
+<div id="analysisSaveModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10000;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--card-bg,#1a2235);border-radius:18px;width:100%;max-width:480px;padding:28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h3 style="margin:0;font-size:1.1rem;font-weight:800;color:var(--text-primary,#fff);display:flex;align-items:center;gap:8px;"><i class="fas fa-camera" style="color:#3b82f6;"></i> Analysis አስቀምጥ</h3>
+      <button onclick="closeAnalysisModal()" style="background:none;border:none;color:var(--text-secondary,#aaa);font-size:1.3rem;cursor:pointer;padding:4px;">✕</button>
+    </div>
+    <!-- Screenshot preview -->
+    <div id="analysisScreenshotWrap" style="border-radius:10px;overflow:hidden;margin-bottom:16px;min-height:120px;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;">
+      <span id="analysisScreenshotLoading" style="color:#aaa;font-size:.85rem;"><i class="fas fa-spinner fa-spin"></i> Screenshot እየወሰደ ነው...</span>
+      <img id="analysisScreenshotImg" src="" alt="chart screenshot" style="display:none;width:100%;border-radius:10px;">
+    </div>
+    <!-- Fields -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+      <div>
+        <label style="font-size:.78rem;color:#aaa;display:block;margin-bottom:4px;">Pair</label>
+        <input id="analysisPairInput" type="text" placeholder="e.g. XAU/USD" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--text-primary,#fff);font-size:.88rem;box-sizing:border-box;">
+      </div>
+      <div>
+        <label style="font-size:.78rem;color:#aaa;display:block;margin-bottom:4px;">Timeframe</label>
+        <select id="analysisTfInput" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(30,40,60,1);color:var(--text-primary,#fff);font-size:.88rem;box-sizing:border-box;">
+          <option>M1</option><option>M5</option><option>M15</option><option>M30</option>
+          <option>H1</option><option selected>H4</option><option>D1</option><option>W1</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:.78rem;color:#aaa;display:block;margin-bottom:4px;">Bias / Direction</label>
+      <div style="display:flex;gap:8px;">
+        <button id="analysisBiasUp" onclick="setAnalysisBias('bullish')" style="flex:1;padding:8px;border-radius:8px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#aaa;cursor:pointer;font-weight:700;font-size:.85rem;transition:.2s;">📈 Bullish</button>
+        <button id="analysisBiasDown" onclick="setAnalysisBias('bearish')" style="flex:1;padding:8px;border-radius:8px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#aaa;cursor:pointer;font-weight:700;font-size:.85rem;transition:.2s;">📉 Bearish</button>
+        <button id="analysisBiasNeutral" onclick="setAnalysisBias('neutral')" style="flex:1;padding:8px;border-radius:8px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#aaa;cursor:pointer;font-weight:700;font-size:.85rem;transition:.2s;">➡️ Neutral</button>
+      </div>
+    </div>
+    <div style="margin-bottom:20px;">
+      <label style="font-size:.78rem;color:#aaa;display:block;margin-bottom:4px;">Notes / Analysis</label>
+      <textarea id="analysisNotesInput" placeholder="Analysis ያስፍሩ — Support/Resistance, Entry reason, Target..." rows="3" style="width:100%;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:var(--text-primary,#fff);font-size:.88rem;resize:vertical;box-sizing:border-box;font-family:inherit;"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="saveAnalysisEntry()" style="flex:1;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;font-weight:800;font-size:.95rem;cursor:pointer;"><i class="fas fa-save"></i> Save Analysis</button>
+      <button onclick="closeAnalysisModal()" style="padding:12px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:none;color:#aaa;font-weight:700;cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- FOOTER -->
 <footer class="footer">
 <div class="container">
@@ -1356,6 +1424,7 @@
 <script src="/script.js" defer></script>
 <script src="/dashboard.js" defer></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
 <script>
 // On load: TAG1 → full access immediately; normal login → charts; no token → 10s preview
 window.addEventListener('load', function() {
@@ -1395,6 +1464,165 @@ window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
     await OneSignal.init({appId:"aaa21a8f-75d0-4328-a5d8-15a2ec8a1e27",notifyButton:{enable:false},allowLocalhostAsSecureOrigin:true,promptOptions:{slidedown:{prompts:[{type:"push",autoPrompt:true,text:{actionMessage:"📚 ታግ ብሪጅ — አዳዲስ ምክሮች ሲኖሩ እናሳውቅዎታለን!",acceptButton:"እሺ",cancelButton:"አሁን አይደለም"},delay:{pageViews:1,timeDelay:8}}]}}});
 });
+</script>
+
+<!-- ══ ANALYSIS SAVE SYSTEM ══ -->
+<script>
+var TB_ANALYSIS_KEY = 'tb-analysis-v1';
+var currentAnalysisBias = 'neutral';
+var currentAnalysisScreenshot = null;
+
+function openAnalysisModal() {
+    var modal = document.getElementById('analysisSaveModal');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    // Auto-fill pair from current chart
+    var pairLabel = document.getElementById('chartPairLabel');
+    if (pairLabel) document.getElementById('analysisPairInput').value = pairLabel.textContent || '';
+    // Reset fields
+    currentAnalysisBias = 'neutral';
+    setAnalysisBias('neutral');
+    document.getElementById('analysisNotesInput').value = '';
+    // Take screenshot
+    currentAnalysisScreenshot = null;
+    document.getElementById('analysisScreenshotImg').style.display = 'none';
+    document.getElementById('analysisScreenshotLoading').style.display = 'inline';
+    var chartEl = document.getElementById('tvChartContainer') || document.getElementById('chartContainer');
+    if (chartEl && typeof html2canvas !== 'undefined') {
+        html2canvas(chartEl, { useCORS: true, allowTaint: true, scale: 1, logging: false }).then(function(canvas) {
+            currentAnalysisScreenshot = canvas.toDataURL('image/jpeg', 0.7);
+            var img = document.getElementById('analysisScreenshotImg');
+            img.src = currentAnalysisScreenshot;
+            img.style.display = 'block';
+            document.getElementById('analysisScreenshotLoading').style.display = 'none';
+        }).catch(function() {
+            document.getElementById('analysisScreenshotLoading').innerHTML = '<i class="fas fa-image"></i> Screenshot አልተሳካም (manual notes ብቻ)';
+        });
+    } else {
+        document.getElementById('analysisScreenshotLoading').innerHTML = '<i class="fas fa-image"></i> Screenshot loading...';
+    }
+}
+
+function closeAnalysisModal() {
+    document.getElementById('analysisSaveModal').style.display = 'none';
+    document.body.style.overflow = '';
+}
+
+function setAnalysisBias(bias) {
+    currentAnalysisBias = bias;
+    var btns = { bullish: 'analysisBiasUp', bearish: 'analysisBiasDown', neutral: 'analysisBiasNeutral' };
+    var colors = { bullish: '#22c55e', bearish: '#ef4444', neutral: '#f59e0b' };
+    Object.keys(btns).forEach(function(b) {
+        var el = document.getElementById(btns[b]);
+        if (!el) return;
+        if (b === bias) {
+            el.style.borderColor = colors[b];
+            el.style.background = colors[b] + '22';
+            el.style.color = colors[b];
+        } else {
+            el.style.borderColor = 'rgba(255,255,255,.1)';
+            el.style.background = 'rgba(255,255,255,.04)';
+            el.style.color = '#aaa';
+        }
+    });
+}
+
+function saveAnalysisEntry() {
+    var pair = document.getElementById('analysisPairInput').value.trim() || 'Unknown';
+    var tf = document.getElementById('analysisTfInput').value;
+    var notes = document.getElementById('analysisNotesInput').value.trim();
+    var entry = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        pair: pair,
+        timeframe: tf,
+        bias: currentAnalysisBias,
+        notes: notes,
+        screenshot: currentAnalysisScreenshot || null
+    };
+    var all = JSON.parse(localStorage.getItem(TB_ANALYSIS_KEY) || '[]');
+    all.unshift(entry);
+    // Keep max 50 entries
+    if (all.length > 50) all = all.slice(0, 50);
+    localStorage.setItem(TB_ANALYSIS_KEY, JSON.stringify(all));
+    closeAnalysisModal();
+    renderAnalysisGrid();
+    // Show toast
+    showAnalysisToast('✅ Analysis ተቀምጧል!');
+}
+
+function renderAnalysisGrid() {
+    var grid = document.getElementById('analysisGrid');
+    if (!grid) return;
+    var all = JSON.parse(localStorage.getItem(TB_ANALYSIS_KEY) || '[]');
+    if (all.length === 0) {
+        grid.innerHTML = '<div class="analysis-empty"><i class="fas fa-camera"></i><br>ምንም analysis አልተቀመጠም። Charts ላይ 📸 ይጫኑ!</div>';
+        return;
+    }
+    var biasColors = { bullish: '#22c55e', bearish: '#ef4444', neutral: '#f59e0b' };
+    var biasLabels = { bullish: '📈 Bullish', bearish: '📉 Bearish', neutral: '➡️ Neutral' };
+    grid.innerHTML = all.map(function(e) {
+        var d = new Date(e.date);
+        var dateStr = d.toLocaleDateString('am-ET') + ' ' + d.toLocaleTimeString('am-ET', { hour: '2-digit', minute: '2-digit' });
+        var color = biasColors[e.bias] || '#f59e0b';
+        var label = biasLabels[e.bias] || '➡️ Neutral';
+        var imgHtml = e.screenshot
+            ? '<img src="' + e.screenshot + '" alt="chart" style="width:100%;border-radius:8px;display:block;cursor:pointer;" onclick="viewAnalysisScreenshot(this.src)">'
+            : '<div style="height:80px;background:rgba(255,255,255,.04);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#555;font-size:.8rem;"><i class="fas fa-image"></i></div>';
+        return '<div class="analysis-card">' +
+            imgHtml +
+            '<div class="analysis-card-body">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">' +
+            '<span style="font-weight:800;font-size:.95rem;color:var(--text-primary,#fff);">' + e.pair + ' <span style="font-size:.78rem;color:#aaa;font-weight:500;">· ' + e.timeframe + '</span></span>' +
+            '<span style="font-size:.75rem;font-weight:700;color:' + color + ';background:' + color + '18;padding:3px 8px;border-radius:50px;">' + label + '</span>' +
+            '</div>' +
+            (e.notes ? '<p style="font-size:.82rem;color:#ccc;margin:0 0 8px;line-height:1.5;">' + e.notes.replace(/</g,'&lt;') + '</p>' : '') +
+            '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+            '<span style="font-size:.72rem;color:#666;">' + dateStr + '</span>' +
+            '<button onclick="deleteAnalysisEntry(' + e.id + ')" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:.8rem;padding:2px 6px;border-radius:4px;"><i class="fas fa-trash"></i></button>' +
+            '</div></div></div>';
+    }).join('');
+}
+
+function deleteAnalysisEntry(id) {
+    var all = JSON.parse(localStorage.getItem(TB_ANALYSIS_KEY) || '[]');
+    all = all.filter(function(e) { return e.id !== id; });
+    localStorage.setItem(TB_ANALYSIS_KEY, JSON.stringify(all));
+    renderAnalysisGrid();
+}
+
+function clearAllAnalysis() {
+    if (!confirm('ሁሉም analysis entries ይጠፋሉ። እርግጠኛ ነዎት?')) return;
+    localStorage.removeItem(TB_ANALYSIS_KEY);
+    renderAnalysisGrid();
+}
+
+function viewAnalysisScreenshot(src) {
+    var overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;';
+    var img = document.createElement('img');
+    img.src = src;
+    img.style.cssText = 'max-width:100%;max-height:90vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.8);';
+    overlay.appendChild(img);
+    overlay.onclick = function() { document.body.removeChild(overlay); };
+    document.body.appendChild(overlay);
+}
+
+function switchJournalTab(tab, btn) {
+    document.getElementById('journalTabTrades').style.display = tab === 'trades' ? '' : 'none';
+    document.getElementById('journalTabAnalysis').style.display = tab === 'analysis' ? '' : 'none';
+    document.querySelectorAll('.journal-tab').forEach(function(b) { b.classList.remove('active'); });
+    if (btn) btn.classList.add('active');
+    if (tab === 'analysis') renderAnalysisGrid();
+}
+
+function showAnalysisToast(msg) {
+    var t = document.createElement('div');
+    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:12px 24px;border-radius:50px;font-weight:800;font-size:.9rem;z-index:99999;box-shadow:0 4px 20px rgba(34,197,94,.4);';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 3000);
+}
 </script>
 
 <!-- ══ TAG BRIDGE LOGIN GATE ══ -->
