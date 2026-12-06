@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="/dashboard.css">
 <style>
 /* Prevent flash of locked content before CSS loads */
-.tb-locked { display: none !important; }
+/* tb-locked managed by JS only */
 </style>
 </head>
 <body>
@@ -427,7 +427,7 @@
 </section>
 
 <!-- CHARTS -->
-<section id="charts" class="section charts-section tb-locked">
+<section id="charts" class="section charts-section">
 <div class="container">
     <div class="section-header" style="margin-bottom:12px;">
         <div class="section-tag-pill"><i class="fas fa-chart-line"></i> <span data-am="የገበያ መረጃ" data-en="LIVE MARKETS">LIVE MARKETS</span></div>
@@ -496,7 +496,7 @@
 </section>
 
 <!-- DEMO TRADING ACCOUNT -->
-<section id="demo" class="section demo-section tb-locked">
+<section id="demo" class="section demo-section">
 <div class="container">
     <div class="section-header" style="margin-bottom:10px;">
         <h2 class="section-title"><i class="fas fa-wallet"></i> <span data-am="የትሬዲንግ መለማመጃ አካውንት" data-en="Demo Trading Account">Demo Trading Account</span></h2>
@@ -983,7 +983,7 @@
 </div><!-- /.tools-inner -->
 </div><!-- /.tools-section -->
 
-<section id="journal" class="section journal-section tb-locked">
+<section id="journal" class="section journal-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-book-open"></i> <span data-am="PERFORMANCE TRACKER" data-en="PERFORMANCE TRACKER">PERFORMANCE TRACKER</span></div>
@@ -1035,7 +1035,7 @@
 </section>
 
 <!-- BACKTESTING -->
-<section id="backtest" class="section backtest-section tb-locked">
+<section id="backtest" class="section backtest-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-flask"></i> STRATEGY TESTER</div>
@@ -1192,7 +1192,7 @@
 </section>
 
 <!-- FOREX MARKET SESSIONS -->
-<section id="market-sessions" class="section sessions-section tb-locked">
+<section id="market-sessions" class="section sessions-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-clock"></i> MARKET HOURS</div>
@@ -1243,7 +1243,7 @@
 </section>
 
 <!-- CALCULATORS -->
-<section id="calculators" class="section calc-section tb-locked">
+<section id="calculators" class="section calc-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calculator"></i> RISK MANAGEMENT</div>
@@ -1266,7 +1266,7 @@
 </section>
 
 <!-- ACADEMY PREVIEW -->
-<section id="academy-preview" class="section tb-locked">
+<section id="academy-preview" class="section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-graduation-cap"></i> ACADEMY</div>
@@ -1313,7 +1313,7 @@
 </section>
 
 <!-- ECONOMIC CALENDAR -->
-<section id="calendar-news" class="section calendar-section tb-locked">
+<section id="calendar-news" class="section calendar-section">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calendar-alt"></i> FUNDAMENTAL ANALYSIS</div>
@@ -2156,8 +2156,8 @@ function showAllSections() {
     ALL_IDS.forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
+        el.style.display = '';
         el.classList.remove('tb-locked');
-        el.style.removeProperty('display');
         // Add overlay if not already there
         if (!el.querySelector('.tb-section-overlay')) {
             var labels = {
@@ -2204,9 +2204,8 @@ function unlockFree(name) {
     FREE_IDS.forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
+        el.style.display = '';
         el.classList.remove('tb-locked');
-        el.style.removeProperty('display');
-        // Remove overlay
         var ov = el.querySelector('.tb-section-overlay');
         if (ov) ov.remove();
     });
@@ -2214,20 +2213,14 @@ function unlockFree(name) {
     var t = document.getElementById('tools-section');
     if (v) v.style.display = '';
     if (t) t.style.display = 'none';
-    // Navbar
     var lb = document.getElementById('tbLoginBtn');
     var lo = document.getElementById('tbLogoutBtn');
     if (lb) lb.style.display = 'none';
     if (lo) lo.style.display = 'inline-flex';
-    // Keep premium locked unless already unlocked
-    if (isPremium()) {
-        unlockPremium();
-    } else {
-        PREMIUM_IDS.forEach(function (id) {
-            var el = document.getElementById(id);
-            if (el) el.classList.add('tb-locked');
-        });
-    }
+    // Academy — keep hidden unless premium
+    var ac = document.getElementById('academy-preview');
+    if (ac && !isPremium()) ac.style.display = 'none';
+    if (isPremium()) unlockPremium();
 }
 
 // ═══ UNLOCK PREMIUM (after payment code) ═══
@@ -2236,9 +2229,8 @@ function unlockPremium() {
     PREMIUM_IDS.forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
+        el.style.display = '';
         el.classList.remove('tb-locked');
-        el.style.removeProperty('display');
-        // Remove overlay
         var ov = el.querySelector('.tb-section-overlay');
         if (ov) ov.remove();
     });
@@ -2256,7 +2248,7 @@ function unlockPremium() {
 function lockAll() {
     ALL_IDS.forEach(function (id) {
         var el = document.getElementById(id);
-        if (el) el.classList.add('tb-locked');
+        if (el) { el.style.display = 'none'; }
     });
     var v = document.getElementById('videosInlineSection');
     var t = document.getElementById('tools-section');
@@ -2271,20 +2263,27 @@ function lockAll() {
 // ═══ INSTANT SHOW (before Supabase async) ═══
 document.addEventListener('DOMContentLoaded', function () {
     var urlKey = new URLSearchParams(window.location.search).get('key');
+    
     if (urlKey === 'TAG1') {
-        // Store TAG1 seen and clean URL immediately
+        // TAG1 link: store + clean URL + show sections with overlays
         localStorage.setItem(TB_TAG1, '1');
         window.history.replaceState({}, '', window.location.pathname);
-    }
-    if (urlKey === 'TAG1' || isTag1Seen() || isLoggedIn()) {
+        // Show all with overlays (overlays removed on login)
+        showAllSections();
+    } else if (isLoggedIn()) {
+        // Already logged in: unlock immediately (no flash)
+        unlockFree(localStorage.getItem(TB_BUYER) || 'Member');
+    } else if (isTag1Seen()) {
+        // Previously visited via TAG1: show with overlays
+        showAllSections();
+    } else {
+        // Default: hide all sections — books page only
         ALL_IDS.forEach(function (id) {
             var el = document.getElementById(id);
-            if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
+            if (el) el.style.display = 'none';
         });
-        var t = document.getElementById('tools-section');
-        if (t) t.style.display = 'none';
         var v = document.getElementById('videosInlineSection');
-        if (v) v.style.display = '';
+        if (v) v.style.display = 'none';
     }
 });
 
@@ -2293,12 +2292,9 @@ window.addEventListener('load', function () {
     var urlParams = new URLSearchParams(window.location.search);
     var urlKey = urlParams.get('key');
 
-    // TAG1 master link
+    // TAG1 or previously seen — already handled in DOMContentLoaded
     if (urlKey === 'TAG1' || isTag1Seen()) {
-        showAllSections();
-        if (isLoggedIn()) {
-            unlockFree(localStorage.getItem(TB_BUYER) || 'Member');
-        }
+        if (isLoggedIn()) unlockFree(localStorage.getItem(TB_BUYER) || 'Member');
         return;
     }
 
