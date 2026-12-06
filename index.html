@@ -427,7 +427,7 @@
 </section>
 
 <!-- CHARTS -->
-<section id="charts" class="section charts-section">
+<section id="charts" class="section charts-section tb-locked">
 <div class="container">
     <div class="section-header" style="margin-bottom:12px;">
         <div class="section-tag-pill"><i class="fas fa-chart-line"></i> <span data-am="የገበያ መረጃ" data-en="LIVE MARKETS">LIVE MARKETS</span></div>
@@ -496,7 +496,7 @@
 </section>
 
 <!-- DEMO TRADING ACCOUNT -->
-<section id="demo" class="section demo-section">
+<section id="demo" class="section demo-section tb-locked">
 <div class="container">
     <div class="section-header" style="margin-bottom:10px;">
         <h2 class="section-title"><i class="fas fa-wallet"></i> <span data-am="የትሬዲንግ መለማመጃ አካውንት" data-en="Demo Trading Account">Demo Trading Account</span></h2>
@@ -983,7 +983,7 @@
 </div><!-- /.tools-inner -->
 </div><!-- /.tools-section -->
 
-<section id="journal" class="section journal-section">
+<section id="journal" class="section journal-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-book-open"></i> <span data-am="PERFORMANCE TRACKER" data-en="PERFORMANCE TRACKER">PERFORMANCE TRACKER</span></div>
@@ -1035,7 +1035,7 @@
 </section>
 
 <!-- BACKTESTING -->
-<section id="backtest" class="section backtest-section">
+<section id="backtest" class="section backtest-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-flask"></i> STRATEGY TESTER</div>
@@ -1192,7 +1192,7 @@
 </section>
 
 <!-- FOREX MARKET SESSIONS -->
-<section id="market-sessions" class="section sessions-section">
+<section id="market-sessions" class="section sessions-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-clock"></i> MARKET HOURS</div>
@@ -1243,7 +1243,7 @@
 </section>
 
 <!-- CALCULATORS -->
-<section id="calculators" class="section calc-section">
+<section id="calculators" class="section calc-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calculator"></i> RISK MANAGEMENT</div>
@@ -1313,7 +1313,7 @@
 </section>
 
 <!-- ECONOMIC CALENDAR -->
-<section id="calendar-news" class="section calendar-section">
+<section id="calendar-news" class="section calendar-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calendar-alt"></i> FUNDAMENTAL ANALYSIS</div>
@@ -2122,23 +2122,23 @@ function showAnalysisToast(msg) {
 </script>
 
 
-<!-- ══ TAG BRIDGE — CLEAN AUTH SYSTEM v2 ══ -->
+<!-- ══ TAG BRIDGE — CLEAN AUTH SYSTEM v3 ══ -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(function() {
+(function () {
 'use strict';
 
 // ═══ CONFIG ═══
-var SUPA_URL  = 'https://safiaebivrnrghhfybwn.supabase.co';
-var SUPA_KEY  = 'sb_publishable_KPJbVaINyoOSibgAFHz6dQ_T6ArIGNc';
-var TB_KEY    = 'tb-access-v1';
-var TB_BUYER  = 'tb-buyer-v1';
-var TB_PREM   = 'tb-premium-v1';
+var SUPA_URL = 'https://safiaebivrnrghhfybwn.supabase.co';
+var SUPA_KEY = 'sb_publishable_KPJbVaINyoOSibgAFHz6dQ_T6ArIGNc';
+var TB_KEY   = 'tb-access-v1';
+var TB_BUYER = 'tb-buyer-v1';
+var TB_PREM  = 'tb-premium-v1';
+var TB_TAG1  = 'tb-tag1-seen';   // TAG1 link used — sections visible
 
-// Free sections (login required, no payment)
 var FREE_IDS    = ['charts','demo','journal','backtest','market-sessions','calculators','calendar-news'];
-// Premium sections (login + payment code)
 var PREMIUM_IDS = ['academy-preview'];
+var ALL_IDS     = FREE_IDS.concat(PREMIUM_IDS);
 
 var _supa = null;
 function getSupa() {
@@ -2146,13 +2146,29 @@ function getSupa() {
     return _supa;
 }
 
-// ═══ STATE HELPERS ═══
-function isLoggedIn()  { return !!localStorage.getItem(TB_KEY); }
-function isPremium()   { return localStorage.getItem(TB_PREM) === '1'; }
+// ═══ STATE ═══
+function isLoggedIn() { return !!localStorage.getItem(TB_KEY); }
+function isPremium()  { return localStorage.getItem(TB_PREM) === '1'; }
+function isTag1Seen() { return localStorage.getItem(TB_TAG1) === '1'; }
 
-// ═══ UI: UNLOCK FREE ═══
+// ═══ SHOW SECTIONS (TAG1 — visible but not usable without login) ═══
+function showAllSections() {
+    ALL_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
+    });
+    var v = document.getElementById('videosInlineSection');
+    var t = document.getElementById('tools-section');
+    if (v) v.style.display = '';
+    if (t) t.style.display = 'none';
+}
+
+// ═══ UNLOCK FREE (after login) ═══
 function unlockFree(name) {
-    // Sections are always visible — just update UI state
+    FREE_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
+    });
     var v = document.getElementById('videosInlineSection');
     var t = document.getElementById('tools-section');
     if (v) v.style.display = '';
@@ -2162,16 +2178,94 @@ function unlockFree(name) {
     var lo = document.getElementById('tbLogoutBtn');
     if (lb) lb.style.display = 'none';
     if (lo) lo.style.display = 'inline-flex';
-    // Greeting
-    var gr = document.getElementById('tbUserGreeting');
-    if (gr && name) { gr.textContent = 'ሰላም, ' + name + '!'; gr.style.display = 'inline'; }
-    // Check premium
-    if (isPremium()) unlockPremium();
+    // Keep premium locked unless already unlocked
+    if (isPremium()) {
+        unlockPremium();
+    } else {
+        PREMIUM_IDS.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('tb-locked');
+        });
+    }
 }
 
-// ═══ REQUIRE LOGIN GUARD ═══
-// Call this on any action button — if not logged in, show login modal
-window.tbRequireLogin = function(callback) {
+// ═══ UNLOCK PREMIUM (after payment code) ═══
+function unlockPremium() {
+    localStorage.setItem(TB_PREM, '1');
+    PREMIUM_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
+    });
+    document.querySelectorAll('.vid-inline-item').forEach(function (item) {
+        var lock = item.querySelector('.vid-inline-lock i');
+        if (lock) { lock.className = 'fas fa-play'; lock.style.color = '#22c55e'; }
+        item.onclick = function () { tbPlayVideo && tbPlayVideo(this); };
+    });
+    var cta = document.querySelector('.videos-inline-cta');
+    if (cta) cta.innerHTML = '<p style="color:#22c55e;font-weight:800;font-size:.9rem;text-align:center;padding:8px 0;"><i class="fas fa-check-circle"></i> Premium Unlocked ✅</p>';
+    if (typeof showAnalysisToast === 'function') showAnalysisToast('💎 Premium Unlocked! ✅');
+}
+
+// ═══ LOCK ALL (logout) ═══
+function lockAll() {
+    ALL_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('tb-locked');
+    });
+    var v = document.getElementById('videosInlineSection');
+    var t = document.getElementById('tools-section');
+    if (v) v.style.display = 'none';
+    if (t) t.style.display = '';
+    var lb = document.getElementById('tbLoginBtn');
+    var lo = document.getElementById('tbLogoutBtn');
+    if (lb) lb.style.display = 'inline-flex';
+    if (lo) lo.style.display = 'none';
+}
+
+// ═══ PAGE LOAD ═══
+window.addEventListener('load', function () {
+    var urlParams = new URLSearchParams(window.location.search);
+    var urlKey = urlParams.get('key');
+
+    // TAG1 master link
+    if (urlKey === 'TAG1') {
+        localStorage.setItem(TB_TAG1, '1');
+        window.history.replaceState({}, '', window.location.pathname);
+        showAllSections();
+        // If already logged in too
+        if (isLoggedIn()) {
+            if (isPremium()) unlockPremium();
+        }
+        return;
+    }
+
+    // Check Supabase session
+    getSupa().auth.getSession().then(async function (res) {
+        var session = res.data && res.data.session;
+        if (session && session.user) {
+            var user = session.user;
+            var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
+            localStorage.setItem(TB_KEY,  'supabase-' + user.id);
+            localStorage.setItem(TB_BUYER, name);
+            // Check premium
+            var pc = await getSupa().from('access_codes').select('id').eq('used_by', user.id).maybeSingle();
+            if (pc.data) localStorage.setItem(TB_PREM, '1');
+            else         localStorage.removeItem(TB_PREM);
+            unlockFree(name);
+        } else if (isLoggedIn()) {
+            // TAG1 master key or old token
+            var buyer = localStorage.getItem(TB_BUYER) || 'Member';
+            unlockFree(buyer);
+        } else if (isTag1Seen()) {
+            // Visited via TAG1 before — show sections but require login to use
+            showAllSections();
+        }
+        // else: books page only (default)
+    });
+});
+
+// ═══ LOGIN REQUIRED GUARD ═══
+window.tbRequireLogin = function (callback) {
     if (isLoggedIn()) {
         if (typeof callback === 'function') callback();
     } else {
@@ -2179,127 +2273,37 @@ window.tbRequireLogin = function(callback) {
     }
 };
 
-// ═══ UI: UNLOCK PREMIUM ═══
-function unlockPremium() {
-    localStorage.setItem(TB_PREM, '1');
-    PREMIUM_IDS.forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
-    });
-    // Update video items
-    document.querySelectorAll('.vid-inline-item').forEach(function(item) {
-        var lock = item.querySelector('.vid-inline-lock i');
-        if (lock) { lock.className = 'fas fa-play'; lock.style.color = '#22c55e'; }
-        item.onclick = function() { tbPlayVideo(this); };
-    });
-    // Update video CTA
-    var cta = document.querySelector('.videos-inline-cta');
-    if (cta) cta.innerHTML = '<p style="color:#22c55e;font-weight:800;font-size:.9rem;text-align:center;padding:8px 0;"><i class="fas fa-check-circle"></i> Premium Unlocked ✅</p>';
-    // Toast
-    if (typeof showAnalysisToast === 'function') showAnalysisToast('💎 Premium Unlocked! ✅');
-}
-
-// ═══ UI: LOCK ALL (logout) ═══
-function lockAll() {
-    // Sections stay visible — just reset UI state
-    var v = document.getElementById('videosInlineSection');
-    var t = document.getElementById('tools-section');
-    if (v) v.style.display = 'none';
-    if (t) t.style.display = '';
-    // Keep academy locked
-    var ac = document.getElementById('academy-preview');
-    if (ac) ac.classList.add('tb-locked');
-    // Navbar
-    var lb = document.getElementById('tbLoginBtn');
-    var lo = document.getElementById('tbLogoutBtn');
-    if (lb) lb.style.display = 'inline-flex';
-    if (lo) lo.style.display = 'none';
-    var gr = document.getElementById('tbUserGreeting');
-    if (gr) gr.style.display = 'none';
-}
-
-// ═══ PAGE LOAD ═══
-// Sections always visible — scroll to top/books on first visit
-function startPreview() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-window.addEventListener('load', function() {
-    // Check ?key=TAG1
-    var urlParams = new URLSearchParams(window.location.search);
-    var urlKey = urlParams.get('key');
-    if (urlKey === 'TAG1') {
-        localStorage.setItem(TB_KEY, 'master-token-tag1');
-        localStorage.setItem(TB_BUYER, 'Admin');
-        localStorage.setItem(TB_PREM, '1');
-        window.history.replaceState({}, '', window.location.pathname);
-        unlockFree('Admin');
-        unlockPremium();
-        setTimeout(function() {
-            var el = document.getElementById('charts');
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 400);
-        return;
-    }
-    // Check Supabase session (async)
-    getSupa().auth.getSession().then(async function(res) {
-        var session = res.data && res.data.session;
-        if (session && session.user) {
-            var user = session.user;
-            var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
-            localStorage.setItem(TB_KEY,  'supabase-' + user.id);
-            localStorage.setItem(TB_BUYER, name);
-            // Check premium code
-            var pc = await getSupa().from('access_codes').select('id').eq('used_by', user.id).maybeSingle();
-            if (pc.data) localStorage.setItem(TB_PREM, '1');
-            else         localStorage.removeItem(TB_PREM);
-            unlockFree(name);
-        } else if (isLoggedIn()) {
-            // localStorage has token but no Supabase session (TAG1 or old)
-            var buyer = localStorage.getItem(TB_BUYER) || 'Member';
-            unlockFree(buyer);
-        } else {
-            // No session, no token → 10s preview
-            startPreview();
-        }
-    });
-});
-
-// ═══ MODAL: OPEN / CLOSE ═══
-window.tbOpenLogin = function() {
+// ═══ MODAL OPEN/CLOSE ═══
+window.tbOpenLogin = function () {
     document.getElementById('tbLoginOverlay').style.display = 'block';
     document.getElementById('tbLoginModal').style.display   = 'block';
     tbSwitchTab('login');
 };
-window.tbCloseLogin = function() {
+window.tbCloseLogin = function () {
     document.getElementById('tbLoginOverlay').style.display = 'none';
     document.getElementById('tbLoginModal').style.display   = 'none';
     document.body.style.overflow = '';
-    var el = document.getElementById('welcome');
-    if (el && !isLoggedIn()) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 // ═══ TAB SWITCH ═══
-window.tbSwitchTab = function(tab) {
-    ['login','signup','forgot','accesscode'].forEach(function(t) {
-        var el = document.getElementById('tbForm' + t.charAt(0).toUpperCase() + t.slice(1));
-        if (el) el.style.display = (t === tab) ? '' : 'none';
+window.tbSwitchTab = function (tab) {
+    ['Login','Signup','Forgot','AccessCode'].forEach(function (t) {
+        var el = document.getElementById('tbForm' + t);
+        if (el) el.style.display = (t.toLowerCase() === tab) ? '' : 'none';
     });
     var tabsBar = document.querySelector('.tb-auth-tabs');
     if (tabsBar) tabsBar.style.display = (tab === 'accesscode' || tab === 'forgot') ? 'none' : '';
-    ['tabLogin','tabSignup'].forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.classList.remove('active');
-    });
-    if (tab === 'login'  && document.getElementById('tabLogin'))  document.getElementById('tabLogin').classList.add('active');
-    if (tab === 'signup' && document.getElementById('tabSignup')) document.getElementById('tabSignup').classList.add('active');
-    ['tbError','tbErrorSignup','tbErrorForgot','tbSuccessForgot','tbErrorAccessCode'].forEach(function(id) {
+    var tl = document.getElementById('tabLogin');
+    var ts = document.getElementById('tabSignup');
+    if (tl) tl.classList.toggle('active', tab === 'login');
+    if (ts) ts.classList.toggle('active', tab === 'signup');
+    ['tbError','tbErrorSignup','tbErrorForgot','tbSuccessForgot','tbErrorAccessCode'].forEach(function (id) {
         var el = document.getElementById(id); if (el) el.style.display = 'none';
     });
 };
 
 // ═══ EYE TOGGLE ═══
-window.tbToggleEye = function(inputId, iconId) {
+window.tbToggleEye = function (inputId, iconId) {
     var inp  = document.getElementById(inputId);
     var icon = document.getElementById(iconId);
     if (!inp) return;
@@ -2307,11 +2311,10 @@ window.tbToggleEye = function(inputId, iconId) {
     if (icon) icon.className = inp.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
 };
 
-// ═══ FORGOT PASSWORD LINK ═══
-window.tbForgotPassword = function() { tbSwitchTab('forgot'); };
+window.tbForgotPassword = function () { tbSwitchTab('forgot'); };
 
 // ═══ LOGIN ═══
-window.tbDoLogin = async function() {
+window.tbDoLogin = async function () {
     var email = (document.getElementById('tbEmailLogin').value || '').trim();
     var pw    = (document.getElementById('tbPwLogin').value    || '').trim();
     var errEl = document.getElementById('tbError');
@@ -2331,17 +2334,15 @@ window.tbDoLogin = async function() {
     var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
     localStorage.setItem(TB_KEY,  'supabase-' + user.id);
     localStorage.setItem(TB_BUYER, name);
-    // Check premium
     var pc = await getSupa().from('access_codes').select('id').eq('used_by', user.id).maybeSingle();
     if (pc.data) localStorage.setItem(TB_PREM, '1');
     else         localStorage.removeItem(TB_PREM);
     tbCloseLogin();
     unlockFree(name);
-    // Stay on current page — don't scroll to charts
-var _pendingUserId   = null;
-var _pendingUserName = null;
+};
 
-window.tbDoSignup = async function() {
+// ═══ SIGN UP ═══
+window.tbDoSignup = async function () {
     var name  = (document.getElementById('tbNameSignup').value  || '').trim();
     var email = (document.getElementById('tbEmailSignup').value || '').trim();
     var pw    = (document.getElementById('tbPwSignup').value    || '').trim();
@@ -2360,20 +2361,15 @@ window.tbDoSignup = async function() {
         msgEl.textContent = (res.error.message||'').includes('already') ? 'ይህ Email ተመዝግቧል። ይግቡ።' : res.error.message;
         return;
     }
-    _pendingUserId   = res.data.user.id;
-    _pendingUserName = name;
-    localStorage.setItem(TB_KEY,   'supabase-' + _pendingUserId);
-    localStorage.setItem(TB_BUYER,  _pendingUserName);
+    var user = res.data.user;
+    localStorage.setItem(TB_KEY,   'supabase-' + user.id);
+    localStorage.setItem(TB_BUYER, name);
     tbCloseLogin();
-    unlockFree(_pendingUserName);
-    setTimeout(function() {
-        var el = document.getElementById('charts');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 400);
+    unlockFree(name);
 };
 
 // ═══ FORGOT PASSWORD ═══
-window.tbDoForgot = async function() {
+window.tbDoForgot = async function () {
     var email = (document.getElementById('tbEmailForgot').value || '').trim();
     var errEl = document.getElementById('tbErrorForgot');
     var sucEl = document.getElementById('tbSuccessForgot');
@@ -2388,7 +2384,7 @@ window.tbDoForgot = async function() {
 };
 
 // ═══ PREMIUM CODE MODAL ═══
-window.tbOpenPremiumCode = function() {
+window.tbOpenPremiumCode = function () {
     if (!isLoggedIn()) { tbOpenLogin(); return; }
     var modal = document.getElementById('premiumCodeModal');
     if (modal) { modal.style.display='flex'; document.body.style.overflow='hidden'; }
@@ -2396,11 +2392,11 @@ window.tbOpenPremiumCode = function() {
     document.getElementById('premiumCodeInput').value='';
     setTimeout(function(){ var i=document.getElementById('premiumCodeInput'); if(i) i.focus(); }, 100);
 };
-window.closePremiumCodeModal = function() {
+window.closePremiumCodeModal = function () {
     var modal = document.getElementById('premiumCodeModal');
     if (modal) { modal.style.display='none'; document.body.style.overflow=''; }
 };
-window.tbDoPremiumCode = async function() {
+window.tbDoPremiumCode = async function () {
     var code  = (document.getElementById('premiumCodeInput').value || '').trim().toUpperCase();
     var errEl = document.getElementById('premiumCodeError');
     var msgEl = document.getElementById('premiumCodeErrorMsg');
@@ -2409,7 +2405,7 @@ window.tbDoPremiumCode = async function() {
     if (btn) { btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> እያረጋገጠ...'; }
     errEl.style.display='none';
     var sessRes = await getSupa().auth.getSession();
-    var userId = sessRes.data && sessRes.data.session && sessRes.data.session.user.id;
+    var userId  = sessRes.data && sessRes.data.session && sessRes.data.session.user.id;
     if (!userId) {
         if (btn) { btn.disabled=false; btn.innerHTML='<i class="fas fa-unlock-keyhole"></i> Premium Unlock'; }
         errEl.style.display='flex'; msgEl.textContent='ቅድም Login ያድርጉ።'; return;
@@ -2426,18 +2422,18 @@ window.tbDoPremiumCode = async function() {
 };
 
 // ═══ LOGOUT ═══
-window.tbLogout = async function() {
+window.tbLogout = async function () {
     await getSupa().auth.signOut();
     localStorage.removeItem(TB_KEY);
     localStorage.removeItem(TB_BUYER);
     localStorage.removeItem(TB_PREM);
+    localStorage.removeItem(TB_TAG1);
     lockAll();
-    var el = document.getElementById('welcome');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-// ═══ EXPOSE tbUnlockSite for compatibility ═══
-window.tbUnlockSite   = unlockFree;
+// ═══ EXPOSE for compatibility ═══
+window.tbUnlockSite    = unlockFree;
 window.tbUnlockPremium = unlockPremium;
 
 })();
