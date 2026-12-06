@@ -1,5 +1,5 @@
-﻿// Tag Bridge Service Worker v36
-const CACHE_NAME = 'tagbridge-v36';
+﻿// Tag Bridge Service Worker v37
+const CACHE_NAME = 'tagbridge-v37';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE = [

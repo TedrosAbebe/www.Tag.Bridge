@@ -2176,13 +2176,19 @@ function showAllSections() {
             overlay.className = 'tb-section-overlay';
             overlay.innerHTML =
                 '<div class="tb-section-overlay-box">' +
-                '<div class="tb-section-overlay-icon">' + info[0] + '</div>' +
-                '<div class="tb-section-overlay-title">' + info[1] + '</div>' +
-                (info[2] ? '<div class="tb-section-overlay-sub">' + info[2] + '</div>' : '') +
+                '<div class="tb-overlay-logo">' +
+                '<img src="/logo.png.png" alt="TB" onerror="this.style.display=\'none\'">' +
+                '<div class="tb-overlay-logo-text"><span class="logo-tag">Tag</span><span class="logo-bridge">Bridge</span></div>' +
+                '</div>' +
                 '<button class="tb-section-overlay-btn" onclick="' + (isPrem ? 'tbOpenPremiumCode()' : 'tbOpenLogin()') + '">' +
                 '<i class="fas fa-' + (isPrem ? 'key' : 'sign-in-alt') + '"></i> ' +
-                (isPrem ? 'Premium Code ያስገቡ' : 'Login / Sign Up') +
+                (isPrem ? 'Premium Code ያስገቡ' : 'Login or Sign Up') +
                 '</button>' +
+                '<div class="tb-overlay-help">' +
+                (isPrem
+                    ? 'ኮድ የለዎትም? <a href="https://t.me/tagbridge123?text=Premium code እፈልጋለሁ" target="_blank">@tagbridge123 ያናግሩ</a>'
+                    : 'ችግር አለ? <a href="https://t.me/tagbridge123" target="_blank">እርዳታ ያግኙ</a>') +
+                '</div>' +
                 '</div>';
             el.appendChild(overlay);
         }
