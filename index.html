@@ -29,8 +29,8 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/dashboard.css">
 <style>
-/* Hide all feature sections by default — JS shows them based on auth state */
-#charts, #demo, #journal, #backtest, #market-sessions, #calculators, #calendar-news, #academy-preview, #videosInlineSection { display: none !important; }
+/* Sections hidden by default — JS overrides with inline style */
+#charts, #demo, #journal, #backtest, #market-sessions, #calculators, #calendar-news, #academy-preview, #videosInlineSection { display: none; }
 #tools-section { display: block; }
 </style>
 </head>
@@ -2157,7 +2157,7 @@ function showAllSections() {
     ALL_IDS.forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
-        el.style.display = '';
+        el.style.display = 'block';
         el.classList.remove('tb-locked');
         // Add overlay if not already there
         if (!el.querySelector('.tb-section-overlay')) {
@@ -2205,7 +2205,7 @@ function unlockFree(name) {
     FREE_IDS.forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
-        el.style.display = '';
+        el.style.display = 'block';
         el.classList.remove('tb-locked');
         var ov = el.querySelector('.tb-section-overlay');
         if (ov) ov.remove();
@@ -2230,7 +2230,7 @@ function unlockPremium() {
     PREMIUM_IDS.forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
-        el.style.display = '';
+        el.style.display = 'block';
         el.classList.remove('tb-locked');
         var ov = el.querySelector('.tb-section-overlay');
         if (ov) ov.remove();
