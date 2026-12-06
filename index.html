@@ -2182,12 +2182,12 @@ function showAllSections() {
                 '</div>' +
                 '<button class="tb-section-overlay-btn" onclick="' + (isPrem ? 'tbOpenPremiumCode()' : 'tbOpenLogin()') + '">' +
                 '<i class="fas fa-' + (isPrem ? 'key' : 'sign-in-alt') + '"></i> ' +
-                (isPrem ? 'Premium Code ያስገቡ' : 'Login or Sign Up') +
+                (isPrem ? 'Enter Premium Code' : 'Login or Sign Up') +
                 '</button>' +
                 '<div class="tb-overlay-help">' +
                 (isPrem
-                    ? 'ኮድ የለዎትም? <a href="https://t.me/tagbridge123?text=Premium code እፈልጋለሁ" target="_blank">@tagbridge123 ያናግሩ</a>'
-                    : 'ችግር አለ? <a href="https://t.me/tagbridge123" target="_blank">እርዳታ ያግኙ</a>') +
+                    ? 'No code? <a href="https://t.me/tagbridge123?text=Premium code እፈልጋለሁ" target="_blank">Contact @tagbridge123</a>'
+                    : 'Need help? <a href="https://t.me/tagbridge123" target="_blank">Get support</a>') +
                 '</div>' +
                 '</div>';
             el.appendChild(overlay);
@@ -2268,6 +2268,21 @@ function lockAll() {
     if (lo) lo.style.display = 'none';
 }
 
+// ═══ INSTANT SHOW (before Supabase async) ═══
+// If TAG1 was seen before, show sections immediately (no flash of books page)
+document.addEventListener('DOMContentLoaded', function () {
+    if (isTag1Seen() || isLoggedIn()) {
+        ALL_IDS.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
+        });
+        var t = document.getElementById('tools-section');
+        if (t) t.style.display = 'none';
+        var v = document.getElementById('videosInlineSection');
+        if (v) v.style.display = '';
+    }
+});
+
 // ═══ PAGE LOAD ═══
 window.addEventListener('load', function () {
     var urlParams = new URLSearchParams(window.location.search);
@@ -2278,9 +2293,8 @@ window.addEventListener('load', function () {
         localStorage.setItem(TB_TAG1, '1');
         window.history.replaceState({}, '', window.location.pathname);
         showAllSections();
-        // If already logged in too
         if (isLoggedIn()) {
-            if (isPremium()) unlockPremium();
+            unlockFree(localStorage.getItem(TB_BUYER) || 'Member');
         }
         return;
     }
@@ -2293,11 +2307,18 @@ window.addEventListener('load', function () {
             var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
             localStorage.setItem(TB_KEY,  'supabase-' + user.id);
             localStorage.setItem(TB_BUYER, name);
-            // Check premium
             var pc = await getSupa().from('access_codes').select('id').eq('used_by', user.id).maybeSingle();
             if (pc.data) localStorage.setItem(TB_PREM, '1');
             else         localStorage.removeItem(TB_PREM);
             unlockFree(name);
+        } else if (isLoggedIn()) {
+            var buyer = localStorage.getItem(TB_BUYER) || 'Member';
+            unlockFree(buyer);
+        } else if (isTag1Seen()) {
+            showAllSections();
+        }
+        // else: books page only
+    });
         } else if (isLoggedIn()) {
             // TAG1 master key or old token
             var buyer = localStorage.getItem(TB_BUYER) || 'Member';
