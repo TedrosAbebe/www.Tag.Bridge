@@ -697,6 +697,80 @@
     </a>
 </div><!-- /pdf-sec -->
 
+<!-- ══ VIDEOS LIST — below books, password required ══ -->
+<div class="videos-inline-section" id="videosInlineSection">
+  <div class="videos-inline-inner">
+    <div class="videos-inline-header">
+      <div class="videos-inline-pill"><i class="fas fa-play-circle"></i> TRADING VIDEOS</div>
+      <h2 class="videos-inline-title" data-am="6 የትሬዲንግ ቪዲዮዎች" data-en="6 Trading Videos">6 የትሬዲንግ ቪዲዮዎች</h2>
+      <p class="videos-inline-sub" data-am="መጽሃፍ ሲወስዱ ሁሉም ቪዲዮዎች ይከፈቱሎታሉ" data-en="Purchase a book to unlock all videos">መጽሃፍ ሲወስዱ ሁሉም ቪዲዮዎች ይከፈቱሎታሉ</p>
+    </div>
+    <div class="videos-inline-list">
+      <!-- Video 1 -->
+      <div class="vid-inline-item" onclick="tbVideoClick(this)">
+        <div class="vid-inline-thumb"><i class="fab fa-youtube"></i></div>
+        <div class="vid-inline-info">
+          <div class="vid-inline-title" data-am="Forex Trading Full Course" data-en="Forex Trading Full Course">Forex Trading Full Course</div>
+          <div class="vid-inline-dur">2h 15m</div>
+        </div>
+        <div class="vid-inline-lock"><i class="fas fa-lock"></i></div>
+      </div>
+      <!-- Video 2 -->
+      <div class="vid-inline-item" onclick="tbVideoClick(this)">
+        <div class="vid-inline-thumb"><i class="fab fa-youtube"></i></div>
+        <div class="vid-inline-info">
+          <div class="vid-inline-title" data-am="Smart Money Concepts (SMC)" data-en="Smart Money Concepts (SMC)">Smart Money Concepts (SMC)</div>
+          <div class="vid-inline-dur">1h 45m</div>
+        </div>
+        <div class="vid-inline-lock"><i class="fas fa-lock"></i></div>
+      </div>
+      <!-- Video 3 -->
+      <div class="vid-inline-item" onclick="tbVideoClick(this)">
+        <div class="vid-inline-thumb"><i class="fab fa-youtube"></i></div>
+        <div class="vid-inline-info">
+          <div class="vid-inline-title" data-am="Price Action Trading" data-en="Price Action Trading">Price Action Trading</div>
+          <div class="vid-inline-dur">1h 30m</div>
+        </div>
+        <div class="vid-inline-lock"><i class="fas fa-lock"></i></div>
+      </div>
+      <!-- Video 4 -->
+      <div class="vid-inline-item" onclick="tbVideoClick(this)">
+        <div class="vid-inline-thumb"><i class="fab fa-youtube"></i></div>
+        <div class="vid-inline-info">
+          <div class="vid-inline-title" data-am="5 Trading Setups — ሙሉ ስትራቴጂ" data-en="5 Trading Setups — Full Strategy">5 Trading Setups — ሙሉ ስትራቴጂ</div>
+          <div class="vid-inline-dur">1h 20m</div>
+        </div>
+        <div class="vid-inline-lock"><i class="fas fa-lock"></i></div>
+      </div>
+      <!-- Video 5 -->
+      <div class="vid-inline-item" onclick="tbVideoClick(this)">
+        <div class="vid-inline-thumb"><i class="fab fa-youtube"></i></div>
+        <div class="vid-inline-info">
+          <div class="vid-inline-title" data-am="Trading Psychology Full Course" data-en="Trading Psychology Full Course">Trading Psychology Full Course</div>
+          <div class="vid-inline-dur">1h 10m</div>
+        </div>
+        <div class="vid-inline-lock"><i class="fas fa-lock"></i></div>
+      </div>
+      <!-- Video 6 -->
+      <div class="vid-inline-item" onclick="tbVideoClick(this)">
+        <div class="vid-inline-thumb"><i class="fab fa-youtube"></i></div>
+        <div class="vid-inline-info">
+          <div class="vid-inline-title" data-am="Trading Bot Usage — አጠቃቀም" data-en="Trading Bot Usage">Trading Bot Usage — አጠቃቀም</div>
+          <div class="vid-inline-dur">45m</div>
+        </div>
+        <div class="vid-inline-lock"><i class="fas fa-lock"></i></div>
+      </div>
+    </div>
+    <div class="videos-inline-cta">
+      <p class="videos-inline-cta-note" data-am="ሁሉም ቪዲዮዎች ለማግኘት መጽሃፍ ይዘዙ" data-en="Purchase a book to access all videos">ሁሉም ቪዲዮዎች ለማግኘት መጽሃፍ ይዘዙ</p>
+      <button onclick="tbOpenLogin()" class="videos-inline-btn">
+        <i class="fas fa-unlock-keyhole"></i>
+        <span data-am="ፓስወርድ ያስገቡ" data-en="Enter Password">ፓስወርድ ያስገቡ</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- ══════════════════════════════════════════
      FREE TRADING TOOLS SECTION
 ══════════════════════════════════════════ -->
@@ -1654,6 +1728,11 @@ function showAnalysisToast(msg) {
             el.style.removeProperty('display');
             el.classList.remove('tb-locked');
         });
+        // Hide tools-section and videos-inline when logged in (charts interface)
+        var toolsSec = document.getElementById('tools-section');
+        if (toolsSec) toolsSec.style.display = 'none';
+        var videosSec = document.getElementById('videosInlineSection');
+        if (videosSec) videosSec.style.display = 'none';
         // Update navbar
         var loginBtn = document.getElementById('tbLoginBtn');
         var logoutBtn = document.getElementById('tbLogoutBtn');
