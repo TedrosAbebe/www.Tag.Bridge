@@ -697,8 +697,8 @@
     </a>
 </div><!-- /pdf-sec -->
 
-<!-- ══ VIDEOS LIST — below books, password required ══ -->
-<div class="videos-inline-section" id="videosInlineSection">
+<!-- ══ VIDEOS LIST — shown only when logged in (after unlock) ══ -->
+<div class="videos-inline-section" id="videosInlineSection" style="display:none;">
   <div class="videos-inline-inner">
     <div class="videos-inline-header">
       <div class="videos-inline-pill"><i class="fas fa-play-circle"></i> TRADING VIDEOS</div>
@@ -1728,6 +1728,11 @@ function showAnalysisToast(msg) {
             el.style.removeProperty('display');
             el.classList.remove('tb-locked');
         });
+        // When logged in: show videos inline, hide tools cards
+        var toolsSec = document.getElementById('tools-section');
+        if (toolsSec) toolsSec.style.display = 'none';
+        var videosSec = document.getElementById('videosInlineSection');
+        if (videosSec) videosSec.style.display = '';
         // Update navbar
         var loginBtn = document.getElementById('tbLoginBtn');
         var logoutBtn = document.getElementById('tbLogoutBtn');
