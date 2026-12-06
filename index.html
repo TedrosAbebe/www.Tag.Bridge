@@ -29,8 +29,9 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/dashboard.css">
 <style>
-/* Prevent flash of locked content before CSS loads */
-/* tb-locked managed by JS only */
+/* Hide all feature sections by default — JS shows them based on auth state */
+#charts, #demo, #journal, #backtest, #market-sessions, #calculators, #calendar-news, #academy-preview, #videosInlineSection { display: none !important; }
+#tools-section { display: block; }
 </style>
 </head>
 <body>
@@ -2248,7 +2249,7 @@ function unlockPremium() {
 function lockAll() {
     ALL_IDS.forEach(function (id) {
         var el = document.getElementById(id);
-        if (el) { el.style.display = 'none'; }
+        if (el) el.style.display = 'none';
     });
     var v = document.getElementById('videosInlineSection');
     var t = document.getElementById('tools-section');
@@ -2277,13 +2278,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Previously visited via TAG1: show with overlays
         showAllSections();
     } else {
-        // Default: hide all sections — books page only
-        ALL_IDS.forEach(function (id) {
-            var el = document.getElementById(id);
-            if (el) el.style.display = 'none';
-        });
-        var v = document.getElementById('videosInlineSection');
-        if (v) v.style.display = 'none';
+        // Default: CSS already hides sections — books page only, nothing to do
     }
 });
 
