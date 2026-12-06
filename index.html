@@ -29,9 +29,8 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/dashboard.css">
 <style>
-/* Sections hidden by default — JS overrides with inline style */
-#charts, #demo, #journal, #backtest, #market-sessions, #calculators, #calendar-news, #academy-preview, #videosInlineSection { display: none; }
-#tools-section { display: block; }
+/* Prevent flash of locked content before CSS loads */
+.tb-locked { display: none !important; }
 </style>
 </head>
 <body>
@@ -130,154 +129,34 @@
         <div class="tb-modal-logo-icon">🔐</div>
         <div>
             <div class="tb-modal-brand"><span class="logo-tag">Tag</span><span class="logo-bridge">Bridge</span></div>
-            <div class="tb-modal-sub" id="tbModalSub" data-am="ሙሉ Access ለማግኘት ይግቡ" data-en="Login to get full access">ሙሉ Access ለማግኘት ይግቡ</div>
+            <div class="tb-modal-sub" data-am="ሙሉ Access ለማግኘት ይግቡ" data-en="Login to get full access">ሙሉ Access ለማግኘት ይግቡ</div>
         </div>
     </div>
-
-    <!-- Tab switcher -->
-    <div class="tb-auth-tabs">
-        <button class="tb-auth-tab active" id="tabLogin" onclick="tbSwitchTab('login')">
-            <i class="fas fa-sign-in-alt"></i> ይግቡ
-        </button>
-        <button class="tb-auth-tab" id="tabSignup" onclick="tbSwitchTab('signup')">
-            <i class="fas fa-user-plus"></i> አካውንት ፍጠሩ
-        </button>
+    <div class="tb-modal-info">
+        <i class="fas fa-info-circle"></i>
+        <span data-am="የTrading መጽሐፍ ሲገዙ የሚሰጠዎትን Password ያስገቡ።" data-en="Enter the Password you received when you purchased a Trading Book.">የTrading መጽሐፍ ሲገዙ የሚሰጠዎትን Password ያስገቡ።</span><br>
+        <strong data-am="Bundle 700 ETB → Charts, Demo, Journal, ሁሉም tools + Academy" data-en="Bundle 700 ETB → Charts, Demo, Journal, all tools + Academy">Bundle 700 ETB → Charts, Demo, Journal, ሁሉም tools + Academy</strong>
     </div>
-
-    <!-- LOGIN FORM -->
-    <div id="tbFormLogin">
-        <div class="tb-modal-info">
-            <i class="fas fa-info-circle"></i>
-            <span data-am="Email እና Password ያስገቡ" data-en="Enter your email and password">Email እና Password ያስገቡ</span>
-        </div>
-        <div class="tb-input-wrap" style="margin-bottom:10px;">
-            <input type="email" id="tbEmailLogin" class="tb-input"
-                placeholder="Email አድራሻ"
-                autocomplete="email"
-                onkeydown="if(event.key==='Enter')document.getElementById('tbPwLogin').focus()">
-        </div>
-        <div class="tb-input-wrap">
-            <input type="password" id="tbPwLogin" class="tb-input"
-                placeholder="Password"
-                autocomplete="current-password"
-                onkeydown="if(event.key==='Enter')tbDoLogin()">
-            <button class="tb-eye" onclick="tbToggleEye('tbPwLogin','tbEyeLogin')"><i class="fas fa-eye" id="tbEyeLogin"></i></button>
-        </div>
-        <div class="tb-forgot-wrap">
-            <button onclick="tbForgotPassword()" class="tb-forgot-btn">Password ረሱ?</button>
-        </div>
-        <div class="tb-error" id="tbError" style="display:none;">
-            <i class="fas fa-circle-xmark"></i>
-            <span id="tbErrorMsg">ስህተት ተፈጥሯል።</span>
-        </div>
-        <button class="tb-submit" id="tbSubmit" onclick="tbDoLogin()">
-            <i class="fas fa-unlock-keyhole"></i>
-            <span id="tbSubmitTxt">ይግቡ</span>
-        </button>
-        <div class="tb-modal-footer">
-            <span>አካውንት የለዎትም?</span>
-            <button onclick="tbSwitchTab('signup')" style="background:none;border:none;color:#6366f1;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem;">አካውንት ፍጠሩ →</button>
-        </div>
+    <div class="tb-input-wrap">
+        <input type="password" id="tbPwInput" class="tb-input"
+            placeholder="Password (e.g. TB-XXXX-XXXX)"
+            autocomplete="current-password"
+            onkeydown="if(event.key==='Enter')tbDoLogin()">
+        <button class="tb-eye" onclick="tbToggleEye()"><i class="fas fa-eye" id="tbEyeIcon"></i></button>
     </div>
-
-    <!-- SIGNUP FORM -->
-    <div id="tbFormSignup" style="display:none;">
-        <div class="tb-modal-info">
-            <i class="fas fa-info-circle"></i>
-            <span>አካውንት ፍጠረው ሙሉ access ያግኙ</span><br>
-            <strong>Bundle 700 ETB → Charts, Demo, Journal, ሁሉም tools</strong>
-        </div>
-        <div class="tb-input-wrap" style="margin-bottom:10px;">
-            <input type="text" id="tbNameSignup" class="tb-input"
-                placeholder="ስምዎ (ሙሉ ስም)"
-                autocomplete="name"
-                onkeydown="if(event.key==='Enter')document.getElementById('tbEmailSignup').focus()">
-        </div>
-        <div class="tb-input-wrap" style="margin-bottom:10px;">
-            <input type="email" id="tbEmailSignup" class="tb-input"
-                placeholder="Email አድራሻ"
-                autocomplete="email"
-                onkeydown="if(event.key==='Enter')document.getElementById('tbPwSignup').focus()">
-        </div>
-        <div class="tb-input-wrap">
-            <input type="password" id="tbPwSignup" class="tb-input"
-                placeholder="Password (ቢያንስ 6 ፊደል)"
-                autocomplete="new-password"
-                onkeydown="if(event.key==='Enter')tbDoSignup()">
-            <button class="tb-eye" onclick="tbToggleEye('tbPwSignup','tbEyeSignup')"><i class="fas fa-eye" id="tbEyeSignup"></i></button>
-        </div>
-        <div class="tb-error" id="tbErrorSignup" style="display:none;">
-            <i class="fas fa-circle-xmark"></i>
-            <span id="tbErrorMsgSignup">ስህተት ተፈጥሯል።</span>
-        </div>
-        <button class="tb-submit" id="tbSubmitSignup" onclick="tbDoSignup()">
-            <i class="fas fa-user-plus"></i>
-            <span id="tbSubmitSignupTxt">አካውንት ፍጠሩ</span>
-        </button>
-        <div class="tb-modal-footer">
-            <span>አካውንት አለዎት?</span>
-            <button onclick="tbSwitchTab('login')" style="background:none;border:none;color:#6366f1;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem;">ይግቡ →</button>
-        </div>
+    <div class="tb-error" id="tbError" style="display:none;">
+        <i class="fas fa-circle-xmark"></i>
+        <span id="tbErrorMsg">Password ትክክል አይደለም።</span>
     </div>
-
-    <!-- FORGOT PASSWORD FORM -->
-    <div id="tbFormForgot" style="display:none;">
-        <div class="tb-modal-info">
-            <i class="fas fa-envelope"></i>
-            <span>Email ያስገቡ — reset link እንልካለን</span>
-        </div>
-        <div class="tb-input-wrap">
-            <input type="email" id="tbEmailForgot" class="tb-input"
-                placeholder="Email አድራሻ"
-                onkeydown="if(event.key==='Enter')tbDoForgot()">
-        </div>
-        <div class="tb-error" id="tbErrorForgot" style="display:none;">
-            <i class="fas fa-circle-xmark"></i>
-            <span id="tbErrorMsgForgot">ስህተት ተፈጥሯል።</span>
-        </div>
-        <div class="tb-success" id="tbSuccessForgot" style="display:none;">
-            <i class="fas fa-check-circle"></i>
-            <span>Reset link ወደ Email ተልኳል! ✅</span>
-        </div>
-        <button class="tb-submit" id="tbSubmitForgot" onclick="tbDoForgot()">
-            <i class="fas fa-paper-plane"></i> Reset Link ላክ
-        </button>
-        <div class="tb-modal-footer">
-            <button onclick="tbSwitchTab('login')" style="background:none;border:none;color:#6366f1;font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem;">← ወደ Login ተመለስ</button>
-        </div>
-    </div>
-
-    <!-- ACCESS CODE FORM (after signup) -->
-    <div id="tbFormAccessCode" style="display:none;">
-        <div class="tb-modal-info" style="background:rgba(99,102,241,.08);border-color:rgba(99,102,241,.25);">
-            <i class="fas fa-key" style="color:#6366f1;"></i>
-            <span>አካውንት ተፈጠረ! ✅<br>አሁን <strong>Access Code</strong> ያስገቡ።</span>
-        </div>
-        <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:.8rem;color:#f59e0b;line-height:1.6;">
-            <i class="fas fa-info-circle"></i>
-            <strong> Code የሌዎትም?</strong><br>
-            መጽሃፍ ሲዘዙ Telegram ላይ Code ይላክሎታል።<br>
-            <a href="https://t.me/tagbridge123?text=ሰላም! Access Code እፈልጋለሁ።" target="_blank" style="color:#f59e0b;font-weight:700;">→ @tagbridge123 ያናግሩ</a>
-        </div>
-        <div class="tb-input-wrap">
-            <input type="text" id="tbAccessCodeInput" class="tb-input"
-                placeholder="Access Code (e.g. TB-2025-FOREX)"
-                autocomplete="off"
-                style="text-transform:uppercase;letter-spacing:1px;"
-                oninput="this.value=this.value.toUpperCase()"
-                onkeydown="if(event.key==='Enter')tbDoAccessCode()">
-        </div>
-        <div class="tb-error" id="tbErrorAccessCode" style="display:none;">
-            <i class="fas fa-circle-xmark"></i>
-            <span id="tbErrorMsgAccessCode">Code ትክክል አይደለም።</span>
-        </div>
-        <button class="tb-submit" id="tbSubmitAccessCode" onclick="tbDoAccessCode()">
-            <i class="fas fa-unlock-keyhole"></i>
-            <span id="tbSubmitAccessCodeTxt">Code አረጋግጥ → ሙሉ Access</span>
-        </button>
-        <div class="tb-modal-footer">
-            <button onclick="tbSwitchTab('login')" style="background:none;border:none;color:#aaa;font-size:.78rem;cursor:pointer;font-family:inherit;">ሌላ አካውንት? ← ተመለስ</button>
-        </div>
+    <button class="tb-submit" id="tbSubmit" onclick="tbDoLogin()">
+        <i class="fas fa-unlock-keyhole"></i>
+        <span id="tbSubmitTxt" data-am="ሙሉ Access ያግኙ" data-en="Get Full Access">ሙሉ Access ያግኙ</span>
+    </button>
+    <div class="tb-modal-footer">
+        <span data-am="Password የለዎትም?" data-en="No password?">Password የለዎትም?</span>
+        <a href="https://t.me/tagbridge123?text=%E1%88%B0%E1%88%8B%E1%88%9D%21%20%E1%8E%A6%E1%88%�%E1%88%AD%E1%8A%AD%E1%88%B5%20%2B%20%E1%8A%AD%E1%88%AA%E1%8D%95%E1%89%B6%20%E1%8C%A5%E1%89%85%E1%88%8D%20%E1%89%A260%20700%20%E1%89%A5%E1%88%AD%20%E1%88%9B%E1%8B%98%E1%8B%9D%20%E1%8A%A5%E1%8A%93%20%E1%8D%93%E1%88%B5%E1%8C%B0%E1%88%AD%E1%8B%B5%20%E1%88%9B%E1%8C%8D%E1%8A%98%E1%89%B5%20%E1%8A%A5%E1%8D%88%E1%88%8D%E1%8C%8B%E1%88%88%E1%88%81%E1%8A%95%E1%8A%A1" target="_blank" onclick="this.href='https://t.me/tagbridge123?text='+encodeURIComponent('ሰላም! ፎሬክስ + ክሪፕቶ ጥቅል በ 700 ብር ማዘዝ እና ፓስወርድ ማግኘት እፈልጋለሁ።')">
+            <i class="fab fa-telegram"></i> <span data-am="ፓስወርድ ያግኙ" data-en="Get Password">ፓስወርድ ያግኙ</span>
+        </a>
     </div>
 </div>
 
@@ -428,7 +307,7 @@
 </section>
 
 <!-- CHARTS -->
-<section id="charts" class="section charts-section" style="display:none">
+<section id="charts" class="section charts-section tb-locked">
 <div class="container">
     <div class="section-header" style="margin-bottom:12px;">
         <div class="section-tag-pill"><i class="fas fa-chart-line"></i> <span data-am="የገበያ መረጃ" data-en="LIVE MARKETS">LIVE MARKETS</span></div>
@@ -472,7 +351,7 @@
                 <span class="ctt-icon">🌙</span>
                 <span class="ctt-label" id="chartThemeLabel">Dark</span>
             </button>
-            <button class="chart-save-analysis-btn" onclick="tbRequireLogin(function(){openAnalysisModal();})" title="Analysis አስቀምጥ">
+            <button class="chart-save-analysis-btn" onclick="openAnalysisModal()" title="Analysis አስቀምጥ">
                 <i class="fas fa-camera"></i> <span data-am="Analysis አስቀምጥ" data-en="Save Analysis">Analysis አስቀምጥ</span>
             </button>
             <button class="chart-fs-btn" onclick="toggleChartFullscreen()"><i class="fas fa-expand"></i></button>
@@ -497,7 +376,7 @@
 </section>
 
 <!-- DEMO TRADING ACCOUNT -->
-<section id="demo" class="section demo-section" style="display:none">
+<section id="demo" class="section demo-section tb-locked">
 <div class="container">
     <div class="section-header" style="margin-bottom:10px;">
         <h2 class="section-title"><i class="fas fa-wallet"></i> <span data-am="የትሬዲንግ መለማመጃ አካውንት" data-en="Demo Trading Account">Demo Trading Account</span></h2>
@@ -883,10 +762,10 @@
       </div>
     </div>
     <div class="videos-inline-cta">
-      <p class="videos-inline-cta-note" data-am="ሁሉም ቪዲዮዎች ለማግኘት የክፍያ ኮድ ያስገቡ" data-en="Enter payment code to access all videos">ሁሉም ቪዲዮዎች ለማግኘት የክፍያ ኮድ ያስገቡ</p>
-      <button onclick="tbOpenPremiumCode()" class="videos-inline-btn">
-        <i class="fas fa-key"></i>
-        <span>የክፍያ ኮድ ያስገቡ</span>
+      <p class="videos-inline-cta-note" data-am="ሁሉም ቪዲዮዎች ለማግኘት መጽሃፍ ይዘዙ" data-en="Purchase a book to access all videos">ሁሉም ቪዲዮዎች ለማግኘት መጽሃፍ ይዘዙ</p>
+      <button onclick="tbOpenLogin()" class="videos-inline-btn">
+        <i class="fas fa-unlock-keyhole"></i>
+        <span data-am="ፓስወርድ ያስገቡ" data-en="Enter Password">ፓስወርድ ያስገቡ</span>
       </button>
     </div>
   </div>
@@ -984,7 +863,7 @@
 </div><!-- /.tools-inner -->
 </div><!-- /.tools-section -->
 
-<section id="journal" class="section journal-section" style="display:none">
+<section id="journal" class="section journal-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-book-open"></i> <span data-am="PERFORMANCE TRACKER" data-en="PERFORMANCE TRACKER">PERFORMANCE TRACKER</span></div>
@@ -1008,10 +887,10 @@
     <!-- Trades Tab -->
     <div id="journalTabTrades">
     <div class="journal-actions">
-        <button class="btn-primary" onclick="tbRequireLogin(function(){openTradeModal();})"><i class="fas fa-plus"></i> <span data-am="አዲስ ትሬድ መዝግብ" data-en="Add Trade">አዲስ ትሬድ መዝግብ</span></button>
-        <button class="btn-outline" onclick="tbRequireLogin(function(){exportJournal();})"><i class="fas fa-file-export"></i> Export CSV</button>
+        <button class="btn-primary" onclick="openTradeModal()"><i class="fas fa-plus"></i> <span data-am="አዲስ ትሬድ መዝግብ" data-en="Add Trade">አዲስ ትሬድ መዝግብ</span></button>
+        <button class="btn-outline" onclick="exportJournal()"><i class="fas fa-file-export"></i> Export CSV</button>
         <label class="btn-outline btn-import-label"><i class="fas fa-file-import"></i> Import CSV<input type="file" id="importCsvInput" accept=".csv" onchange="importJournal(event)" style="display:none;"></label>
-        <button class="btn-outline danger" onclick="tbRequireLogin(function(){clearJournal();})"><i class="fas fa-trash"></i> <span data-am="ሁሉን አጥፋ" data-en="Clear All">ሁሉን አጥፋ</span></button>
+        <button class="btn-outline danger" onclick="clearJournal()"><i class="fas fa-trash"></i> <span data-am="ሁሉን አጥፋ" data-en="Clear All">ሁሉን አጥፋ</span></button>
     </div>
     <div class="trade-table-wrap">
         <table class="trade-table" id="tradeTable">
@@ -1036,7 +915,7 @@
 </section>
 
 <!-- BACKTESTING -->
-<section id="backtest" class="section backtest-section" style="display:none">
+<section id="backtest" class="section backtest-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-flask"></i> STRATEGY TESTER</div>
@@ -1193,7 +1072,7 @@
 </section>
 
 <!-- FOREX MARKET SESSIONS -->
-<section id="market-sessions" class="section sessions-section" style="display:none">
+<section id="market-sessions" class="section sessions-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-clock"></i> MARKET HOURS</div>
@@ -1244,7 +1123,7 @@
 </section>
 
 <!-- CALCULATORS -->
-<section id="calculators" class="section calc-section" style="display:none">
+<section id="calculators" class="section calc-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calculator"></i> RISK MANAGEMENT</div>
@@ -1267,17 +1146,12 @@
 </section>
 
 <!-- ACADEMY PREVIEW -->
-<section id="academy-preview" class="section" style="display:none">
+<section id="academy-preview" class="section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-graduation-cap"></i> ACADEMY</div>
         <h2 class="section-title"><i class="fas fa-graduation-cap"></i> <span data-am="ታግ ብሪጅ አካዳሚ" data-en="Tag Bridge Academy">Tag Bridge Academy</span></h2>
         <p class="section-sub" data-am="ትሬዲንግን በቀላሉ ይማሩ" data-en="Learn trading the easy way">ትሬዲንግን በቀላሉ ይማሩ</p>
-        <div style="margin-top:16px;">
-            <button onclick="tbOpenPremiumCode()" style="display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:50px;border:none;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:800;font-size:.9rem;cursor:pointer;font-family:inherit;">
-                <i class="fas fa-key"></i> የክፍያ ኮድ ያስገቡ → Academy ክፈቱ
-            </button>
-        </div>
     </div>
 
     <!-- Workflow steps -->
@@ -1314,7 +1188,7 @@
 </section>
 
 <!-- ECONOMIC CALENDAR -->
-<section id="calendar-news" class="section calendar-section" style="display:none">
+<section id="calendar-news" class="section calendar-section tb-locked">
 <div class="container">
     <div class="section-header">
         <div class="section-tag-pill"><i class="fas fa-calendar-alt"></i> FUNDAMENTAL ANALYSIS</div>
@@ -1388,39 +1262,6 @@
     </div>
 </div>
 </section>
-
-<!-- PREMIUM CODE MODAL -->
-<div id="premiumCodeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10001;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:var(--card-bg,#1a2235);border-radius:18px;width:100%;max-width:420px;padding:28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.5);border:1px solid rgba(99,102,241,.2);">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
-      <h3 style="margin:0;font-size:1.05rem;font-weight:800;color:var(--text-primary,#fff);display:flex;align-items:center;gap:8px;">
-        <span style="background:linear-gradient(135deg,#6366f1,#8b5cf6);border-radius:8px;padding:6px 8px;font-size:.9rem;">💎</span>
-        Premium Content
-      </h3>
-      <button onclick="closePremiumCodeModal()" style="background:none;border:none;color:#aaa;font-size:1.3rem;cursor:pointer;">✕</button>
-    </div>
-    <div style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:.82rem;color:#a5b4fc;line-height:1.6;">
-      <i class="fas fa-info-circle"></i>
-      ይህ content Premium ነው። መጽሃፍ ሲዘዙ የሚላክሎትን <strong>የክፍያ ኮድ</strong> ያስገቡ።<br>
-      <a href="https://t.me/tagbridge123?text=ሰላም! Premium access code እፈልጋለሁ።" target="_blank" style="color:#818cf8;font-weight:700;">→ @tagbridge123 ያናግሩ</a>
-    </div>
-    <div style="margin-bottom:16px;">
-      <label style="font-size:.78rem;color:#aaa;display:block;margin-bottom:6px;">የክፍያ ኮድ</label>
-      <input type="text" id="premiumCodeInput"
-        placeholder="e.g. TB-2025-FOREX"
-        style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#ffffff;font-size:.95rem;box-sizing:border-box;text-transform:uppercase;letter-spacing:1px;-webkit-text-fill-color:#fff;font-family:inherit;"
-        oninput="this.value=this.value.toUpperCase()"
-        onkeydown="if(event.key==='Enter')tbDoPremiumCode()">
-    </div>
-    <div id="premiumCodeError" style="display:none;align-items:center;gap:8px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:10px 12px;margin-bottom:12px;color:#ef4444;font-size:.82rem;">
-      <i class="fas fa-circle-xmark"></i>
-      <span id="premiumCodeErrorMsg">ኮድ ትክክል አይደለም።</span>
-    </div>
-    <button onclick="tbDoPremiumCode()" style="width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:800;font-size:.95rem;cursor:pointer;font-family:inherit;">
-      <i class="fas fa-unlock-keyhole"></i> Premium Unlock
-    </button>
-  </div>
-</div>
 
 <!-- ANALYSIS SAVE MODAL -->
 <div id="analysisSaveModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10000;align-items:center;justify-content:center;padding:16px;">
@@ -1667,6 +1508,40 @@
 <script src="/dashboard.js" defer></script>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
+// On load: TAG1 → full access immediately; normal login → charts; no token → 10s preview
+window.addEventListener('load', function() {
+    var token = localStorage.getItem('tb-access-v1');
+    
+    if (token) {
+        // Any logged-in user (TAG1 or normal password) → go straight to charts
+        var el = document.getElementById('charts');
+        if (el) { setTimeout(function(){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }
+    } else {
+        // New visitor (no token): unlock ALL sections for 10s preview, then re-lock and go to books-preview
+        var lockedIds = ['charts','demo','journal','backtest','market-sessions','calculators','academy-preview','calendar-news'];
+        // Unlock all
+        lockedIds.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) { el.classList.remove('tb-locked'); el.style.display = ''; }
+        });
+        // Scroll to charts immediately
+        setTimeout(function() {
+            var charts = document.getElementById('charts');
+            if (charts) charts.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 300);
+        // After 10s: re-lock all and scroll to books-preview
+        setTimeout(function() {
+            lockedIds.forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) el.classList.add('tb-locked');
+            });
+            var books = document.getElementById('books-preview');
+            if (books) books.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 10000);
+    }
+});
+</script>
+<script>
 window.OneSignalDeferred=window.OneSignalDeferred||[];
 OneSignalDeferred.push(async function(OneSignal){
     await OneSignal.init({appId:"aaa21a8f-75d0-4328-a5d8-15a2ec8a1e27",notifyButton:{enable:false},allowLocalhostAsSecureOrigin:true,promptOptions:{slidedown:{prompts:[{type:"push",autoPrompt:true,text:{actionMessage:"📚 ታግ ብሪጅ — አዳዲስ ምክሮች ሲኖሩ እናሳውቅዎታለን!",acceptButton:"እሺ",cancelButton:"አሁን አይደለም"},delay:{pageViews:1,timeDelay:8}}]}}});
@@ -1837,664 +1712,253 @@ function showAnalysisToast(msg) {
 }
 </script>
 
-
+<!-- ══ TAG BRIDGE LOGIN GATE ══ -->
 <script>
 (function() {
-    var SUPA_URL = 'https://safiaebivrnrghhfybwn.supabase.co';
-    var SUPA_KEY = 'sb_publishable_KPJbVaINyoOSibgAFHz6dQ_T6ArIGNc';
-    var supabase = window.supabase.createClient(SUPA_URL, SUPA_KEY);
-    var TB_KEY   = 'tb-access-v1';
+    var TB_KEY = 'tb-access-v1';
     var TB_BUYER = 'tb-buyer-v1';
 
-    // ── Tab switch ──
-    window.tbSwitchTab = function(tab) {
-        document.getElementById('tbFormLogin').style.display      = tab === 'login'      ? '' : 'none';
-        document.getElementById('tbFormSignup').style.display     = tab === 'signup'     ? '' : 'none';
-        document.getElementById('tbFormForgot').style.display     = tab === 'forgot'     ? '' : 'none';
-        document.getElementById('tbFormAccessCode').style.display = tab === 'accesscode' ? '' : 'none';
-        // tabs bar — hide on accesscode/forgot
-        var tabsBar = document.querySelector('.tb-auth-tabs');
-        if (tabsBar) tabsBar.style.display = (tab === 'accesscode' || tab === 'forgot') ? 'none' : '';
-        document.getElementById('tabLogin').classList.toggle('active',  tab === 'login');
-        document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
-        ['tbError','tbErrorSignup','tbErrorForgot','tbSuccessForgot','tbErrorAccessCode'].forEach(function(id){
-            var el = document.getElementById(id); if(el) el.style.display='none';
+    function tbIsLoggedIn() {
+        return !!localStorage.getItem(TB_KEY);
+    }
+
+    function tbUnlockSite(buyer) {
+        // Show all locked sections
+        document.querySelectorAll('.tb-locked').forEach(function(el) {
+            el.style.removeProperty('display');
+            el.classList.remove('tb-locked');
         });
+        // When logged in: show videos inline, hide tools cards
+        var toolsSec = document.getElementById('tools-section');
+        if (toolsSec) toolsSec.style.display = 'none';
+        var videosSec = document.getElementById('videosInlineSection');
+        if (videosSec) videosSec.style.display = '';
+        // Update navbar
+        var loginBtn = document.getElementById('tbLoginBtn');
+        var logoutBtn = document.getElementById('tbLogoutBtn');
+        if (loginBtn)  loginBtn.style.display = 'none';
+        if (logoutBtn) { logoutBtn.style.display = 'inline-flex'; }
+        // Update nav links visibility
+        var navLinks = document.getElementById('navLinks');
+        if (navLinks) navLinks.style.opacity = '1';
+    }
+
+    function tbLockSite() {
+        document.querySelectorAll('[data-tb-lock]').forEach(function(el) {
+            el.classList.add('tb-locked');
+        });
+        var loginBtn = document.getElementById('tbLoginBtn');
+        var logoutBtn = document.getElementById('tbLogoutBtn');
+        if (loginBtn)  loginBtn.style.display = 'inline-flex';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+    }
+
+    window.tbOpenLogin = function() {
+        document.getElementById('tbLoginOverlay').style.display = 'block';
+        document.getElementById('tbLoginModal').style.display = 'block';
+        document.getElementById('tbError').style.display = 'none';
+        document.getElementById('tbPwInput').value = '';
+        setTimeout(function() { document.getElementById('tbPwInput').focus(); }, 100);
     };
 
-    // ── Eye toggle ──
-    window.tbToggleEye = function(inputId, iconId) {
-        var inp  = document.getElementById(inputId  || 'tbPwLogin');
-        var icon = document.getElementById(iconId   || 'tbEyeLogin');
-        if (!inp) return;
-        inp.type = inp.type === 'password' ? 'text' : 'password';
-        if (icon) icon.className = inp.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    // Videos modal
+    window.tbShowVideos = function() {
+        document.getElementById('videosOverlay').style.display = 'block';
+        document.getElementById('videosModal').style.display = 'block';
+    };
+    window.tbCloseVideos = function() {
+        document.getElementById('videosOverlay').style.display = 'none';
+        document.getElementById('videosModal').style.display = 'none';
+    };
+    window.tbVideoClick = function(card) {
+        // Flash lock icon → show login after brief delay
+        var lockIcon = card.querySelector('i.fa-lock');
+        if (lockIcon) {
+            lockIcon.style.color = '#6366f1';
+            lockIcon.className = 'fas fa-spinner fa-spin';
+        }
+        setTimeout(function() {
+            tbCloseVideos();
+            tbOpenLogin();
+        }, 800);
     };
 
-    // ── Forgot password ──
-    window.tbForgotPassword = function() { tbSwitchTab('forgot'); };
+    // Individual tool card preview — scroll to section 4s then login modal
+    window.tbPreviewSection = function(sectionId, card) {
+        var section = document.getElementById(sectionId);
+        if (!section) { tbOpenLogin(); return; }
+        // Temporarily show
+        var wasLocked = section.classList.contains('tb-locked');
+        if (wasLocked) {
+            section.classList.remove('tb-locked');
+            section.style.display = '';
+        }
+        // Scroll to section
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        // Visual feedback on card
+        if (card) {
+            card.style.borderColor = '#6366f1';
+            card.style.boxShadow = '0 0 0 2px rgba(99,102,241,.4)';
+        }
+        // Show countdown on card
+        var lock = card ? card.querySelector('.tool-lock') : null;
+        var t = 4;
+        var countdown = setInterval(function() {
+            if (lock) lock.innerHTML = '<span style="font-size:.65rem;font-weight:800;color:#f59e0b;">' + t + '</span>';
+            t--;
+            if (t < 0) {
+                clearInterval(countdown);
+                if (lock) lock.innerHTML = '<i class="fas fa-lock"></i>';
+                if (card) { card.style.borderColor = ''; card.style.boxShadow = ''; }
+                if (wasLocked) section.classList.add('tb-locked');
+                tbOpenLogin();
+            }
+        }, 1000);
+    };
 
-    // ── LOGIN ──
+    // Tools CTA — scroll to charts then open login after 5s
+    window.tbOpenLoginWithScroll = function() {
+        var charts = document.getElementById('charts');
+        if (charts) {
+            // Temporarily unlock charts section for preview
+            charts.classList.remove('tb-locked');
+            charts.style.display = '';
+            charts.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Show login modal after 5 seconds
+            setTimeout(function() {
+                charts.classList.add('tb-locked');
+                tbOpenLogin();
+                // Add note in modal
+                var info = document.getElementById('tbModalInfo');
+                if (info) info.innerHTML = '<i class="fas fa-info-circle"></i> <span>የTrading መጽሃፍ ሲወስዱ የሚሰጠዎትን Password ያስገቡ።</span>';
+            }, 5000);
+        } else {
+            tbOpenLogin();
+        }
+    };
+
+    window.tbCloseLogin = function() {
+        document.getElementById('tbLoginOverlay').style.display = 'none';
+        document.getElementById('tbLoginModal').style.display = 'none';
+        // Scroll back to welcome section
+        var welcomeEl = document.getElementById('welcome');
+        if (welcomeEl) welcomeEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.tbToggleEye = function() {
+        var inp = document.getElementById('tbPwInput');
+        var icon = document.getElementById('tbEyeIcon');
+        if (inp.type === 'password') { inp.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+        else { inp.type = 'password'; icon.className = 'fas fa-eye'; }
+    };
+
     window.tbDoLogin = async function() {
-        var email = (document.getElementById('tbEmailLogin').value || '').trim();
-        var pw    = (document.getElementById('tbPwLogin').value    || '').trim();
+        var pw = document.getElementById('tbPwInput').value.trim();
+        var btn = document.getElementById('tbSubmit');
+        var txt = document.getElementById('tbSubmitTxt');
         var errEl = document.getElementById('tbError');
-        var msgEl = document.getElementById('tbErrorMsg');
-        var btn   = document.getElementById('tbSubmit');
-        var txt   = document.getElementById('tbSubmitTxt');
-        if (!email || !pw) {
-            errEl.style.display='flex'; msgEl.textContent='Email እና Password ያስገቡ።'; return;
-        }
-        btn.disabled=true; txt.textContent='እየገባ ነው...';
-        errEl.style.display='none';
-        var result = await supabase.auth.signInWithPassword({ email: email, password: pw });
-        btn.disabled=false; txt.textContent='ይግቡ';
-        if (result.error) {
-            errEl.style.display='flex';
-            msgEl.textContent = result.error.message.includes('Invalid') ? 'Email ወይም Password ትክክል አይደለም።' : result.error.message;
-            return;
-        }
-        var user = result.data.user;
-        var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
-
-        // Check if user has verified access code
-        var codeCheck = await supabase
-            .from('access_codes')
-            .select('id')
-            .eq('used_by', user.id)
-            .single();
-
-        if (codeCheck.error || !codeCheck.data) {
-            // No code verified yet — show access code screen
-            _signedUpUserId   = user.id;
-            _signedUpUserName = name;
-            tbSwitchTab('accesscode');
-            return;
-        }
-
-        localStorage.setItem(TB_KEY,   'supabase-' + user.id);
-        localStorage.setItem(TB_BUYER, name);
-        tbCloseLogin();
-        tbUnlockSite(name);
-        setTimeout(function(){
-            var el = document.getElementById('charts');
-            if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
-        }, 400);
-    };
-
-    // ── SIGN UP ──
-    var _signedUpUserId   = null;
-    var _signedUpUserName = null;
-
-    window.tbDoSignup = async function() {
-        var name  = (document.getElementById('tbNameSignup').value  || '').trim();
-        var email = (document.getElementById('tbEmailSignup').value || '').trim();
-        var pw    = (document.getElementById('tbPwSignup').value    || '').trim();
-        var errEl = document.getElementById('tbErrorSignup');
-        var msgEl = document.getElementById('tbErrorMsgSignup');
-        var btn   = document.getElementById('tbSubmitSignup');
-        var txt   = document.getElementById('tbSubmitSignupTxt');
-        if (!name)         { errEl.style.display='flex'; msgEl.textContent='ስምዎን ያስገቡ።'; return; }
-        if (!email)        { errEl.style.display='flex'; msgEl.textContent='Email ያስገቡ።'; return; }
-        if (pw.length < 6) { errEl.style.display='flex'; msgEl.textContent='Password ቢያንስ 6 ፊደል መሆን አለበት።'; return; }
-        btn.disabled=true; txt.textContent='እየፈጠረ ነው...';
-        errEl.style.display='none';
-        var result = await supabase.auth.signUp({
-            email: email, password: pw,
-            options: { data: { full_name: name } }
-        });
-        btn.disabled=false; txt.textContent='አካውንት ፍጠሩ';
-        if (result.error) {
-            errEl.style.display='flex';
-            msgEl.textContent = result.error.message.includes('already') ? 'ይህ Email አስቀድሞ ተመዝግቧል። ይግቡ።' : result.error.message;
-            return;
-        }
-        // Signup succeeded — store user info, show access code screen
-        _signedUpUserId   = result.data.user.id;
-        _signedUpUserName = name;
-        tbSwitchTab('accesscode');
-    };
-
-    // ── ACCESS CODE VERIFY ──
-    window.tbDoAccessCode = async function() {
-        var code  = (document.getElementById('tbAccessCodeInput').value || '').trim().toUpperCase();
-        var errEl = document.getElementById('tbErrorAccessCode');
-        var msgEl = document.getElementById('tbErrorMsgAccessCode');
-        var btn   = document.getElementById('tbSubmitAccessCode');
-        var txt   = document.getElementById('tbSubmitAccessCodeTxt');
-        if (!code) { errEl.style.display='flex'; msgEl.textContent='Access Code ያስገቡ።'; return; }
-        btn.disabled=true; txt.textContent='እያረጋገጠ ነው...';
-        errEl.style.display='none';
-
-        // Check if code exists and is unused
-        var check = await supabase
-            .from('access_codes')
-            .select('id, used_by')
-            .eq('code', code)
-            .single();
-
-        if (check.error || !check.data) {
-            btn.disabled=false; txt.textContent='Code አረጋግጥ → ሙሉ Access';
-            errEl.style.display='flex'; msgEl.textContent='Code ትክክል አይደለም። እንደገና ሞክሩ።';
-            return;
-        }
-        if (check.data.used_by && check.data.used_by !== _signedUpUserId) {
-            btn.disabled=false; txt.textContent='Code አረጋግጥ → ሙሉ Access';
-            errEl.style.display='flex'; msgEl.textContent='ይህ Code አስቀድሞ ጥቅም ላይ ውሏል።';
-            return;
-        }
-
-        // Mark code as used
-        await supabase
-            .from('access_codes')
-            .update({ used_by: _signedUpUserId, used_at: new Date().toISOString() })
-            .eq('code', code);
-
-        btn.disabled=false; txt.textContent='Code አረጋግጥ → ሙሉ Access';
-        // Grant access
-        localStorage.setItem(TB_KEY,   'supabase-' + _signedUpUserId);
-        localStorage.setItem(TB_BUYER, _signedUpUserName || 'Member');
-        tbCloseLogin();
-        tbUnlockSite(_signedUpUserName || 'Member');
-        setTimeout(function(){
-            var el = document.getElementById('charts');
-            if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
-        }, 400);
-    };
-
-    // ── FORGOT PASSWORD ──
-    window.tbDoForgot = async function() {
-        var email = (document.getElementById('tbEmailForgot').value || '').trim();
-        var errEl = document.getElementById('tbErrorForgot');
-        var sucEl = document.getElementById('tbSuccessForgot');
-        var btn   = document.getElementById('tbSubmitForgot');
-        if (!email) { errEl.style.display='flex'; document.getElementById('tbErrorMsgForgot').textContent='Email ያስገቡ።'; return; }
-        btn.disabled=true; btn.textContent='እየላከ ነው...';
-        errEl.style.display='none'; sucEl.style.display='none';
-        var result = await supabase.auth.resetPasswordForEmail(email, {
-            redirectTo: 'https://www-tag-bridge.vercel.app/'
-        });
-        btn.disabled=false; btn.innerHTML='<i class="fas fa-paper-plane"></i> Reset Link ላክ';
-        if (result.error) { errEl.style.display='flex'; document.getElementById('tbErrorMsgForgot').textContent=result.error.message; return; }
-        sucEl.style.display='flex';
-    };
-
-    // ── On page load: check Supabase session ──
-    supabase.auth.getSession().then(async function(result) {
-        var session = result.data && result.data.session;
-        if (session && session.user) {
-            var user = session.user;
-            var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
-
-            // Check access code
-            var codeCheck = await supabase
-                .from('access_codes')
-                .select('id')
-                .eq('used_by', user.id)
-                .single();
-
-            if (codeCheck.error || !codeCheck.data) {
-                // Not verified — show access code screen
-                _signedUpUserId   = user.id;
-                _signedUpUserName = name;
-                setTimeout(function(){ tbOpenLogin(); tbSwitchTab('accesscode'); }, 800);
+        var errMsg = document.getElementById('tbErrorMsg');
+        if (!pw) { errEl.style.display='flex'; errMsg.textContent='Password ያስገቡ።'; return; }
+        errEl.style.display = 'none';
+        btn.disabled = true; txt.textContent = 'Verifying...';
+        try {
+            var res = await fetch('/api/academy-login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pw })
+            });
+            var data = await res.json();
+            if (!res.ok) {
+                errEl.style.display = 'flex';
+                errMsg.textContent = data.error || 'Password ትክክል አይደለም። Bundle ይዘዙ ✅';
+                btn.disabled = false; txt.textContent = 'ሙሉ Access ያግኙ';
                 return;
             }
-
-            localStorage.setItem(TB_KEY,   'supabase-' + user.id);
-            localStorage.setItem(TB_BUYER, name);
-            tbUnlockSite(name);
-            setTimeout(function(){
+            // Success
+            localStorage.setItem(TB_KEY, data.token);
+            localStorage.setItem(TB_BUYER, data.buyer || 'Member');
+            tbCloseLogin();
+            tbUnlockSite(data.buyer || 'Member');
+            btn.disabled = false; txt.textContent = 'ሙሉ Access ያግኙ';
+            // Scroll to charts
+            setTimeout(function() {
                 var el = document.getElementById('charts');
-                if (el) el.scrollIntoView({ behavior:'smooth', block:'start' });
-            }, 500);
-        }
-    });
-
-    // ── Logout ──
-    var origLogout = window.tbLogout;
-    window.tbLogout = async function() {
-        await supabase.auth.signOut();
-        if (origLogout) origLogout();
-        else {
-            localStorage.removeItem(TB_KEY);
-            localStorage.removeItem(TB_BUYER);
-            localStorage.removeItem('tb-premium-v1');
-            location.reload();
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        } catch(e) {
+            errEl.style.display = 'flex';
+            errMsg.textContent = 'Connection error — ይሞክሩ።';
+            btn.disabled = false; txt.textContent = 'ሙሉ Access ያግኙ';
         }
     };
 
-    // ── Premium Code Modal ──
-    window.tbOpenPremiumCode = function() {
+    window.tbLogout = function() {
+        localStorage.removeItem(TB_KEY);
+        localStorage.removeItem(TB_BUYER);
+        // Re-add lock class to sections
+        var ids = ['charts','demo','journal','backtest','market-sessions','calculators','academy-preview','calendar-news'];
+        ids.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.classList.add('tb-locked');
+        });
+        var loginBtn = document.getElementById('tbLoginBtn');
+        var logoutBtn = document.getElementById('tbLogoutBtn');
+        if (loginBtn)  loginBtn.style.display = 'inline-flex';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // On page load — check if already logged in OR ?key= param in URL
+    document.addEventListener('DOMContentLoaded', function() {
         var token = localStorage.getItem(TB_KEY);
-        if (!token) { tbOpenLogin(); return; }
-        var modal = document.getElementById('premiumCodeModal');
-        if (modal) { modal.style.display = 'flex'; document.body.style.overflow = 'hidden'; }
-        document.getElementById('premiumCodeError').style.display = 'none';
-        document.getElementById('premiumCodeInput').value = '';
-        setTimeout(function(){ document.getElementById('premiumCodeInput').focus(); }, 100);
-    };
 
-    window.closePremiumCodeModal = function() {
-        var modal = document.getElementById('premiumCodeModal');
-        if (modal) { modal.style.display = 'none'; document.body.style.overflow = ''; }
-    };
-
-    window.tbDoPremiumCode = async function() {
-        var code  = (document.getElementById('premiumCodeInput').value || '').trim().toUpperCase();
-        var errEl = document.getElementById('premiumCodeError');
-        var msgEl = document.getElementById('premiumCodeErrorMsg');
-        var btn   = event.target.closest('button') || document.querySelector('#premiumCodeModal button:last-child');
-        if (!code) { errEl.style.display='flex'; msgEl.textContent='ኮድ ያስገቡ።'; return; }
-        if (btn) { btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> እያረጋገጠ ነው...'; }
-        errEl.style.display = 'none';
-
-        // Get current user
-        var sessionResult = await supabase.auth.getSession();
-        var userId = sessionResult.data && sessionResult.data.session && sessionResult.data.session.user.id;
-        if (!userId) {
-            if (btn) { btn.disabled=false; btn.innerHTML='<i class="fas fa-unlock-keyhole"></i> Premium Unlock'; }
-            errEl.style.display='flex'; msgEl.textContent='ቅድም Login ያድርጉ።'; return;
+        // ── Auto-login via URL parameter (?key=PASSWORD) ──
+        var urlParams = new URLSearchParams(window.location.search);
+        var urlKey = urlParams.get('key');
+        if (urlKey && !token) {
+            // Check hardcoded master key first (no Supabase needed)
+            if (urlKey === 'TAG1') {
+                localStorage.setItem(TB_KEY, 'master-token-tag1');
+                localStorage.setItem(TB_BUYER, 'Member');
+                tbUnlockSite('Member');
+                var cleanUrl = window.location.pathname + window.location.hash;
+                window.history.replaceState({}, '', cleanUrl);
+            } else {
+                // Fallback: try Supabase for individual passwords
+                fetch('/api/academy-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: urlKey })
+                }).then(function(res) {
+                    if (res.ok) return res.json();
+                    throw new Error('invalid');
+                }).then(function(data) {
+                    localStorage.setItem(TB_KEY, data.token);
+                    localStorage.setItem(TB_BUYER, data.buyer || 'Member');
+                    tbUnlockSite(data.buyer || 'Member');
+                    var cleanUrl = window.location.pathname + window.location.hash;
+                    window.history.replaceState({}, '', cleanUrl);
+                }).catch(function() {
+                    // Invalid key — show normal locked page
+                });
+            }
+            return;
         }
 
-        // Check code
-        var check = await supabase.from('access_codes').select('id,used_by').eq('code', code).single();
-        if (btn) { btn.disabled=false; btn.innerHTML='<i class="fas fa-unlock-keyhole"></i> Premium Unlock'; }
-        if (check.error || !check.data) {
-            errEl.style.display='flex'; msgEl.textContent='ኮድ ትክክል አይደለም። እንደገና ሞክሩ።'; return;
-        }
-        if (check.data.used_by && check.data.used_by !== userId) {
-            errEl.style.display='flex'; msgEl.textContent='ይህ ኮድ አስቀድሞ ጥቅም ላይ ውሏል።'; return;
-        }
-
-        // Mark used
-        await supabase.from('access_codes')
-            .update({ used_by: userId, used_at: new Date().toISOString() })
-            .eq('code', code);
-
-        closePremiumCodeModal();
-        tbUnlockPremium();
-        showAnalysisToast('💎 Premium Unlocked! ✅');
-    };
-
-})();
-</script>
-
-
-<!-- ══ TAG BRIDGE — CLEAN AUTH SYSTEM v3 ══ -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-(function () {
-'use strict';
-
-// ═══ CONFIG ═══
-var SUPA_URL = 'https://safiaebivrnrghhfybwn.supabase.co';
-var SUPA_KEY = 'sb_publishable_KPJbVaINyoOSibgAFHz6dQ_T6ArIGNc';
-var TB_KEY   = 'tb-access-v1';
-var TB_BUYER = 'tb-buyer-v1';
-var TB_PREM  = 'tb-premium-v1';
-var TB_TAG1  = 'tb-tag1-seen';   // TAG1 link used — sections visible
-
-var FREE_IDS    = ['charts','demo','journal','backtest','market-sessions','calculators','calendar-news'];
-var PREMIUM_IDS = ['academy-preview'];
-var ALL_IDS     = FREE_IDS.concat(PREMIUM_IDS);
-
-var _supa = null;
-function getSupa() {
-    if (!_supa) _supa = window.supabase.createClient(SUPA_URL, SUPA_KEY);
-    return _supa;
-}
-
-// ═══ STATE ═══
-function isLoggedIn() { return !!localStorage.getItem(TB_KEY); }
-function isPremium()  { return localStorage.getItem(TB_PREM) === '1'; }
-function isTag1Seen() { return localStorage.getItem(TB_TAG1) === '1'; }
-
-// ═══ SHOW SECTIONS WITH OVERLAY (TAG1 — visible but login required) ═══
-function showAllSections() {
-    ALL_IDS.forEach(function (id) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.style.display = 'block';
-        el.classList.remove('tb-locked');
-        // Add overlay if not already there
-        if (!el.querySelector('.tb-section-overlay')) {
-            var labels = {
-                'charts':          ['📊', 'Charts ለመጠቀም Login ያድርጉ', 'Trend lines, analysis tools ሁሉም ይጠቀሙ'],
-                'demo':            ['💰', 'Demo Account ለመጠቀም Login ያድርጉ', 'ያለ ስጋት trade ይለማመዱ'],
-                'journal':         ['📒', 'Journal ለመጠቀም Login ያድርጉ', 'Trades ይመዝግቡ, performance ይከታተሉ'],
-                'backtest':        ['🧪', 'Backtesting ለመጠቀም Login ያድርጉ', 'Strategy ያለፈ ዋጋ ላይ ይሞክሩ'],
-                'market-sessions': ['🕐', 'Market Sessions ለማየት Login ያድርጉ', 'Live session times ይከታተሉ'],
-                'calculators':     ['🧮', 'Calculators ለመጠቀም Login ያድርጉ', 'Position size, Risk % ያሰሉ'],
-                'calendar-news':   ['📰', 'News Calendar ለማየት Login ያድርጉ', 'NFP, CPI ዕለታዊ ዜናዎች'],
-                'academy-preview': ['🎓', 'Academy ለመጠቀም Premium Code ያስገቡ', 'Videos + full Academy access']
-            };
-            var info  = labels[id] || ['🔐', 'ለመጠቀም Login ያድርጉ', ''];
-            var isPrem = PREMIUM_IDS.indexOf(id) !== -1;
-            var overlay = document.createElement('div');
-            overlay.className = 'tb-section-overlay';
-            overlay.innerHTML =
-                '<div class="tb-section-overlay-box">' +
-                '<div class="tb-overlay-logo">' +
-                '<img src="/logo.png.png" alt="TB" onerror="this.style.display=\'none\'">' +
-                '<div class="tb-overlay-logo-text"><span class="logo-tag">Tag</span><span class="logo-bridge">Bridge</span></div>' +
-                '</div>' +
-                '<button class="tb-section-overlay-btn" onclick="' + (isPrem ? 'tbOpenPremiumCode()' : 'tbOpenLogin()') + '">' +
-                '<i class="fas fa-' + (isPrem ? 'key' : 'sign-in-alt') + '"></i> ' +
-                (isPrem ? 'Enter Premium Code' : 'Login or Sign Up') +
-                '</button>' +
-                '<div class="tb-overlay-help">' +
-                (isPrem
-                    ? 'No code? <a href="https://t.me/tagbridge123?text=Premium code እፈልጋለሁ" target="_blank">Contact @tagbridge123</a>'
-                    : 'Need help? <a href="https://t.me/tagbridge123" target="_blank">Get support</a>') +
-                '</div>' +
-                '</div>';
-            el.appendChild(overlay);
-        }
-    });
-    var v = document.getElementById('videosInlineSection');
-    var t = document.getElementById('tools-section');
-    if (v) v.style.display = '';
-    if (t) t.style.display = 'none';
-}
-
-// ═══ UNLOCK FREE (after login — remove overlays) ═══
-function unlockFree(name) {
-    FREE_IDS.forEach(function (id) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.style.display = 'block';
-        el.classList.remove('tb-locked');
-        var ov = el.querySelector('.tb-section-overlay');
-        if (ov) ov.remove();
-    });
-    var v = document.getElementById('videosInlineSection');
-    var t = document.getElementById('tools-section');
-    if (v) v.style.display = '';
-    if (t) t.style.display = 'none';
-    var lb = document.getElementById('tbLoginBtn');
-    var lo = document.getElementById('tbLogoutBtn');
-    if (lb) lb.style.display = 'none';
-    if (lo) lo.style.display = 'inline-flex';
-    // Academy — keep hidden unless premium
-    var ac = document.getElementById('academy-preview');
-    if (ac && !isPremium()) ac.style.display = 'none';
-    if (isPremium()) unlockPremium();
-}
-
-// ═══ UNLOCK PREMIUM (after payment code) ═══
-function unlockPremium() {
-    localStorage.setItem(TB_PREM, '1');
-    PREMIUM_IDS.forEach(function (id) {
-        var el = document.getElementById(id);
-        if (!el) return;
-        el.style.display = 'block';
-        el.classList.remove('tb-locked');
-        var ov = el.querySelector('.tb-section-overlay');
-        if (ov) ov.remove();
-    });
-    document.querySelectorAll('.vid-inline-item').forEach(function (item) {
-        var lock = item.querySelector('.vid-inline-lock i');
-        if (lock) { lock.className = 'fas fa-play'; lock.style.color = '#22c55e'; }
-        item.onclick = function () { tbPlayVideo && tbPlayVideo(this); };
-    });
-    var cta = document.querySelector('.videos-inline-cta');
-    if (cta) cta.innerHTML = '<p style="color:#22c55e;font-weight:800;font-size:.9rem;text-align:center;padding:8px 0;"><i class="fas fa-check-circle"></i> Premium Unlocked ✅</p>';
-    if (typeof showAnalysisToast === 'function') showAnalysisToast('💎 Premium Unlocked! ✅');
-}
-
-// ═══ LOCK ALL (logout) ═══
-function lockAll() {
-    ALL_IDS.forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.style.display = 'none';
-    });
-    var v = document.getElementById('videosInlineSection');
-    var t = document.getElementById('tools-section');
-    if (v) v.style.display = 'none';
-    if (t) t.style.display = '';
-    var lb = document.getElementById('tbLoginBtn');
-    var lo = document.getElementById('tbLogoutBtn');
-    if (lb) lb.style.display = 'inline-flex';
-    if (lo) lo.style.display = 'none';
-}
-
-// ═══ INSTANT SHOW (before Supabase async) ═══
-document.addEventListener('DOMContentLoaded', function () {
-    var urlKey = new URLSearchParams(window.location.search).get('key');
-    
-    if (urlKey === 'TAG1') {
-        // TAG1 link: store + clean URL + show sections with overlays
-        localStorage.setItem(TB_TAG1, '1');
-        window.history.replaceState({}, '', window.location.pathname);
-        // Show all with overlays (overlays removed on login)
-        showAllSections();
-    } else if (isLoggedIn()) {
-        // Already logged in: unlock immediately (no flash)
-        unlockFree(localStorage.getItem(TB_BUYER) || 'Member');
-    } else if (isTag1Seen()) {
-        // Previously visited via TAG1: show with overlays
-        showAllSections();
-    } else {
-        // Default: CSS already hides sections — books page only, nothing to do
-    }
-});
-
-// ═══ PAGE LOAD ═══
-window.addEventListener('load', function () {
-    var urlParams = new URLSearchParams(window.location.search);
-    var urlKey = urlParams.get('key');
-
-    // TAG1 or previously seen — already handled in DOMContentLoaded
-    if (urlKey === 'TAG1' || isTag1Seen()) {
-        if (isLoggedIn()) unlockFree(localStorage.getItem(TB_BUYER) || 'Member');
-        return;
-    }
-
-    // Check Supabase session
-    getSupa().auth.getSession().then(async function (res) {
-        var session = res.data && res.data.session;
-        if (session && session.user) {
-            var user = session.user;
-            var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
-            localStorage.setItem(TB_KEY,  'supabase-' + user.id);
-            localStorage.setItem(TB_BUYER, name);
-            var pc = await getSupa().from('access_codes').select('id').eq('used_by', user.id).maybeSingle();
-            if (pc.data) localStorage.setItem(TB_PREM, '1');
-            else         localStorage.removeItem(TB_PREM);
-            unlockFree(name);
-        } else if (isLoggedIn()) {
+        if (token) {
             var buyer = localStorage.getItem(TB_BUYER) || 'Member';
-            unlockFree(buyer);
-        } else if (isTag1Seen()) {
-            showAllSections();
+            tbUnlockSite(buyer);
         }
-        // else: books page only
-    });
-        } else if (isLoggedIn()) {
-            // TAG1 master key or old token
-            var buyer = localStorage.getItem(TB_BUYER) || 'Member';
-            unlockFree(buyer);
-        } else if (isTag1Seen()) {
-            // Visited via TAG1 before — show sections but require login to use
-            showAllSections();
+        // Hide locked nav links when not logged in
+        if (!token) {
+            var lockedNavIds = ['charts','demo','journal','backtest','calculators','calendar-news','market-sessions'];
+            lockedNavIds.forEach(function(id) {
+                var link = document.querySelector('a[href="#'+id+'"]');
+                if (link) link.closest('li').style.display = 'none';
+            });
         }
-        // else: books page only (default)
     });
-});
-
-// ═══ LOGIN REQUIRED GUARD ═══
-window.tbRequireLogin = function (callback) {
-    if (isLoggedIn()) {
-        if (typeof callback === 'function') callback();
-    } else {
-        tbOpenLogin();
-    }
-};
-
-// ═══ MODAL OPEN/CLOSE ═══
-window.tbOpenLogin = function () {
-    document.getElementById('tbLoginOverlay').style.display = 'block';
-    document.getElementById('tbLoginModal').style.display   = 'block';
-    tbSwitchTab('login');
-};
-window.tbCloseLogin = function () {
-    document.getElementById('tbLoginOverlay').style.display = 'none';
-    document.getElementById('tbLoginModal').style.display   = 'none';
-    document.body.style.overflow = '';
-};
-
-// ═══ TAB SWITCH ═══
-window.tbSwitchTab = function (tab) {
-    ['Login','Signup','Forgot','AccessCode'].forEach(function (t) {
-        var el = document.getElementById('tbForm' + t);
-        if (el) el.style.display = (t.toLowerCase() === tab) ? '' : 'none';
-    });
-    var tabsBar = document.querySelector('.tb-auth-tabs');
-    if (tabsBar) tabsBar.style.display = (tab === 'accesscode' || tab === 'forgot') ? 'none' : '';
-    var tl = document.getElementById('tabLogin');
-    var ts = document.getElementById('tabSignup');
-    if (tl) tl.classList.toggle('active', tab === 'login');
-    if (ts) ts.classList.toggle('active', tab === 'signup');
-    ['tbError','tbErrorSignup','tbErrorForgot','tbSuccessForgot','tbErrorAccessCode'].forEach(function (id) {
-        var el = document.getElementById(id); if (el) el.style.display = 'none';
-    });
-};
-
-// ═══ EYE TOGGLE ═══
-window.tbToggleEye = function (inputId, iconId) {
-    var inp  = document.getElementById(inputId);
-    var icon = document.getElementById(iconId);
-    if (!inp) return;
-    inp.type = inp.type === 'password' ? 'text' : 'password';
-    if (icon) icon.className = inp.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
-};
-
-window.tbForgotPassword = function () { tbSwitchTab('forgot'); };
-
-// ═══ LOGIN ═══
-window.tbDoLogin = async function () {
-    var email = (document.getElementById('tbEmailLogin').value || '').trim();
-    var pw    = (document.getElementById('tbPwLogin').value    || '').trim();
-    var errEl = document.getElementById('tbError');
-    var msgEl = document.getElementById('tbErrorMsg');
-    var btn   = document.getElementById('tbSubmit');
-    var txt   = document.getElementById('tbSubmitTxt');
-    if (!email || !pw) { errEl.style.display='flex'; msgEl.textContent='Email እና Password ያስገቡ።'; return; }
-    btn.disabled=true; txt.textContent='እየገባ ነው...'; errEl.style.display='none';
-    var res = await getSupa().auth.signInWithPassword({ email: email, password: pw });
-    btn.disabled=false; txt.textContent='ይግቡ';
-    if (res.error) {
-        errEl.style.display='flex';
-        msgEl.textContent = (res.error.message||'').includes('Invalid') ? 'Email ወይም Password ትክክል አይደለም።' : res.error.message;
-        return;
-    }
-    var user = res.data.user;
-    var name = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
-    localStorage.setItem(TB_KEY,  'supabase-' + user.id);
-    localStorage.setItem(TB_BUYER, name);
-    var pc = await getSupa().from('access_codes').select('id').eq('used_by', user.id).maybeSingle();
-    if (pc.data) localStorage.setItem(TB_PREM, '1');
-    else         localStorage.removeItem(TB_PREM);
-    tbCloseLogin();
-    unlockFree(name);
-};
-
-// ═══ SIGN UP ═══
-window.tbDoSignup = async function () {
-    var name  = (document.getElementById('tbNameSignup').value  || '').trim();
-    var email = (document.getElementById('tbEmailSignup').value || '').trim();
-    var pw    = (document.getElementById('tbPwSignup').value    || '').trim();
-    var errEl = document.getElementById('tbErrorSignup');
-    var msgEl = document.getElementById('tbErrorMsgSignup');
-    var btn   = document.getElementById('tbSubmitSignup');
-    var txt   = document.getElementById('tbSubmitSignupTxt');
-    if (!name)         { errEl.style.display='flex'; msgEl.textContent='ስምዎን ያስገቡ።'; return; }
-    if (!email)        { errEl.style.display='flex'; msgEl.textContent='Email ያስገቡ።'; return; }
-    if (pw.length < 6) { errEl.style.display='flex'; msgEl.textContent='Password ቢያንስ 6 ፊደል።'; return; }
-    btn.disabled=true; txt.textContent='እየፈጠረ ነው...'; errEl.style.display='none';
-    var res = await getSupa().auth.signUp({ email: email, password: pw, options: { data: { full_name: name } } });
-    btn.disabled=false; txt.textContent='አካውንት ፍጠሩ';
-    if (res.error) {
-        errEl.style.display='flex';
-        msgEl.textContent = (res.error.message||'').includes('already') ? 'ይህ Email ተመዝግቧል። ይግቡ።' : res.error.message;
-        return;
-    }
-    var user = res.data.user;
-    localStorage.setItem(TB_KEY,   'supabase-' + user.id);
-    localStorage.setItem(TB_BUYER, name);
-    tbCloseLogin();
-    unlockFree(name);
-};
-
-// ═══ FORGOT PASSWORD ═══
-window.tbDoForgot = async function () {
-    var email = (document.getElementById('tbEmailForgot').value || '').trim();
-    var errEl = document.getElementById('tbErrorForgot');
-    var sucEl = document.getElementById('tbSuccessForgot');
-    var btn   = document.getElementById('tbSubmitForgot');
-    if (!email) { errEl.style.display='flex'; document.getElementById('tbErrorMsgForgot').textContent='Email ያስገቡ።'; return; }
-    btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> እየላከ...';
-    errEl.style.display='none'; sucEl.style.display='none';
-    var res = await getSupa().auth.resetPasswordForEmail(email, { redirectTo: 'https://www-tag-bridge.vercel.app/' });
-    btn.disabled=false; btn.innerHTML='<i class="fas fa-paper-plane"></i> Reset Link ላክ';
-    if (res.error) { errEl.style.display='flex'; document.getElementById('tbErrorMsgForgot').textContent=res.error.message; return; }
-    sucEl.style.display='flex';
-};
-
-// ═══ PREMIUM CODE MODAL ═══
-window.tbOpenPremiumCode = function () {
-    if (!isLoggedIn()) { tbOpenLogin(); return; }
-    var modal = document.getElementById('premiumCodeModal');
-    if (modal) { modal.style.display='flex'; document.body.style.overflow='hidden'; }
-    document.getElementById('premiumCodeError').style.display='none';
-    document.getElementById('premiumCodeInput').value='';
-    setTimeout(function(){ var i=document.getElementById('premiumCodeInput'); if(i) i.focus(); }, 100);
-};
-window.closePremiumCodeModal = function () {
-    var modal = document.getElementById('premiumCodeModal');
-    if (modal) { modal.style.display='none'; document.body.style.overflow=''; }
-};
-window.tbDoPremiumCode = async function () {
-    var code  = (document.getElementById('premiumCodeInput').value || '').trim().toUpperCase();
-    var errEl = document.getElementById('premiumCodeError');
-    var msgEl = document.getElementById('premiumCodeErrorMsg');
-    var btn   = document.querySelector('#premiumCodeModal button:last-of-type');
-    if (!code) { errEl.style.display='flex'; msgEl.textContent='ኮድ ያስገቡ።'; return; }
-    if (btn) { btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> እያረጋገጠ...'; }
-    errEl.style.display='none';
-    var sessRes = await getSupa().auth.getSession();
-    var userId  = sessRes.data && sessRes.data.session && sessRes.data.session.user.id;
-    if (!userId) {
-        if (btn) { btn.disabled=false; btn.innerHTML='<i class="fas fa-unlock-keyhole"></i> Premium Unlock'; }
-        errEl.style.display='flex'; msgEl.textContent='ቅድም Login ያድርጉ።'; return;
-    }
-    var check = await getSupa().from('access_codes').select('id,used_by').eq('code', code).maybeSingle();
-    if (btn) { btn.disabled=false; btn.innerHTML='<i class="fas fa-unlock-keyhole"></i> Premium Unlock'; }
-    if (!check.data) { errEl.style.display='flex'; msgEl.textContent='ኮድ ትክክል አይደለም።'; return; }
-    if (check.data.used_by && check.data.used_by !== userId) {
-        errEl.style.display='flex'; msgEl.textContent='ይህ ኮድ አስቀድሞ ጥቅም ላይ ውሏል።'; return;
-    }
-    await getSupa().from('access_codes').update({ used_by: userId, used_at: new Date().toISOString() }).eq('code', code);
-    closePremiumCodeModal();
-    unlockPremium();
-};
-
-// ═══ LOGOUT ═══
-window.tbLogout = async function () {
-    await getSupa().auth.signOut();
-    localStorage.removeItem(TB_KEY);
-    localStorage.removeItem(TB_BUYER);
-    localStorage.removeItem(TB_PREM);
-    localStorage.removeItem(TB_TAG1);
-    lockAll();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-};
-
-// ═══ EXPOSE for compatibility ═══
-window.tbUnlockSite    = unlockFree;
-window.tbUnlockPremium = unlockPremium;
-
 })();
 </script>
 </body>
