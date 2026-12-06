@@ -2269,9 +2269,9 @@ function lockAll() {
 }
 
 // ═══ INSTANT SHOW (before Supabase async) ═══
-// If TAG1 was seen before, show sections immediately (no flash of books page)
 document.addEventListener('DOMContentLoaded', function () {
-    if (isTag1Seen() || isLoggedIn()) {
+    var urlKey = new URLSearchParams(window.location.search).get('key');
+    if (urlKey === 'TAG1' || isTag1Seen() || isLoggedIn()) {
         ALL_IDS.forEach(function (id) {
             var el = document.getElementById(id);
             if (el) { el.classList.remove('tb-locked'); el.style.removeProperty('display'); }
